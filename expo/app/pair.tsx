@@ -52,7 +52,18 @@ export default function Pair() {
       }
       router.replace("/");
     } catch (e) {
-      setError(e instanceof ApiError && e.status < 500 ? e.message : "Something went wrong. Try again.");
+      let msg = "Something went wrong. Try again.";
+      if (e instanceof ApiError && e.status < 500) {
+        if (typeof e.body === "object" && e.body !== null) {
+          const rec = Object.fromEntries(Object.entries(e.body));
+          if (typeof rec["error"] === "string" && rec["error"]) msg = rec["error"];
+          else if (typeof rec["message"] === "string" && rec["message"]) msg = rec["message"];
+          else msg = e.message;
+        } else {
+          msg = e.message;
+        }
+      }
+      setError(msg);
     } finally {
       setBusy(false);
     }

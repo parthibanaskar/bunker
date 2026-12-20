@@ -57,7 +57,7 @@ export function Gate({ children }: { children: ReactNode }) {
     return (
       <EntranceTransition
         bunkerName={bunkerTitle}
-        durationMs={8000}
+        durationMs={2400}
         onFinish={() => {
           setTransitioning(false);
           enterBunker();
@@ -259,7 +259,7 @@ export function Gate({ children }: { children: ReactNode }) {
             <Pressable
               accessibilityRole="button"
               onPress={() => {
-                playEntranceMusic(8_500);
+                playEntranceMusic(3_500);
                 setTransitioning(true);
               }}
               className="mt-8 rounded-full px-11 py-3.5 active:scale-[0.98] active:opacity-80"

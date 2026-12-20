@@ -6,7 +6,12 @@
   "build": {
     "development": {
       "developmentClient": true,
-      "distribution": "internal"
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://bunker-rho-seven.vercel.app",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://cinjntkfainlqynrlify.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_-gkugVqv_36fuIjkQSEVeg_mc3k6Zr2"
+      }
     },
     "preview": {
       "distribution": "internal",
@@ -15,12 +20,22 @@
       },
       "ios": {
         "simulator": false
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://bunker-rho-seven.vercel.app",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://cinjntkfainlqynrlify.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_-gkugVqv_36fuIjkQSEVeg_mc3k6Zr2"
       }
     },
     "production": {
       "autoIncrement": true,
       "android": {
         "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://bunker-rho-seven.vercel.app",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://cinjntkfainlqynrlify.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_-gkugVqv_36fuIjkQSEVeg_mc3k6Zr2"
       }
     }
   },
