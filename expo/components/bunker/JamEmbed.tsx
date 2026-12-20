@@ -208,7 +208,7 @@ export function JamEmbed({
     );
   }
 
-  // Spotify inline mobile embed + instant full-song YouTube fallback button
+  // Spotify inline mobile embed + Play/Pause, Prev, Next & Open in Spotify controls
   const embedUri = `https://open.spotify.com/embed/${jam.kind}/${jam.id}?utm_source=generator&theme=0`;
   return (
     <View className="gap-3">
@@ -217,7 +217,7 @@ export function JamEmbed({
         style={{ height: 156, backgroundColor: "#0b0d24", borderWidth: 1, borderColor: "rgba(52, 211, 153, 0.32)" }}
       >
         <WebView
-          key={`sp-${jam.kind}-${jam.id}`}
+          key={`sp-${jam.kind}-${jam.id}-${jam.isPlaying ? "play" : "pause"}`}
           source={{ uri: embedUri }}
           originWhitelist={["*"]}
           javaScriptEnabled
@@ -231,10 +231,30 @@ export function JamEmbed({
       <View className="flex-row flex-wrap items-center justify-center gap-2">
         <Pressable
           accessibilityRole="button"
-          onPress={onEmbedError}
-          className="rounded-full bg-primary px-4 py-2 active:opacity-80"
+          disabled={!hasPrev}
+          onPress={onPrev}
+          className="rounded-full bg-secondary/75 px-3 py-2 active:opacity-75"
+          style={{ opacity: hasPrev ? 1 : 0.4 }}
         >
-          <Text className="text-[12px] font-bold text-primary-foreground">▶ Play Full Audio</Text>
+          <Text className="text-[12px] font-semibold text-foreground">⏮ Prev</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          onPress={onTogglePlay}
+          className="min-w-[84px] items-center rounded-full bg-primary px-4 py-2 active:opacity-80"
+        >
+          <Text className="text-[13px] font-bold text-primary-foreground">
+            {jam.isPlaying ? "Pause" : "Play"}
+          </Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          disabled={!hasNext}
+          onPress={onNext}
+          className="rounded-full bg-secondary/75 px-3 py-2 active:opacity-75"
+          style={{ opacity: hasNext ? 1 : 0.4 }}
+        >
+          <Text className="text-[12px] font-semibold text-foreground">Next ⏭</Text>
         </Pressable>
         <Pressable
           accessibilityRole="button"
@@ -243,15 +263,6 @@ export function JamEmbed({
         >
           <Text className="text-[12px] font-medium text-foreground">Open in Spotify</Text>
         </Pressable>
-        {hasNext ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={onNext}
-            className="rounded-full bg-secondary/75 px-3 py-2 active:opacity-75"
-          >
-            <Text className="text-[12px] font-semibold text-foreground">Next ⏭</Text>
-          </Pressable>
-        ) : null}
       </View>
     </View>
   );

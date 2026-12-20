@@ -8,6 +8,7 @@ import { JamEmbed } from "@/components/bunker/JamEmbed";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { supabase } from "@/integrations/supabase/client";
+import { audio } from "@/lib/audio";
 import { ApiError } from "@/lib/api-client";
 import { searchSongs, type SearchSongsOutput } from "@/lib/api.gen";
 import { useBunker } from "@/lib/bunker";
@@ -77,6 +78,81 @@ async function searchSpotifyWithUserToken(q: string, token: string): Promise<Sea
   return out;
 }
 
+function ytText(node: unknown): string {
+  if (typeof node !== "object" || node === null) return "";
+  const simple = Reflect.get(node, "simpleText");
+  if (typeof simple === "string") return simple;
+  const runs = Reflect.get(node, "runs");
+  if (Array.isArray(runs)) {
+    return runs
+      .map((r) => (typeof r === "object" && r !== null ? Reflect.get(r, "text") : ""))
+      .filter((t): t is string => typeof t === "string")
+      .join("");
+  }
+  return "";
+}
+
+function collectYoutubeVideos(node: unknown, out: SearchSongResult[]): void {
+  if (out.length >= 10 || typeof node !== "object" || node === null) return;
+  if (Array.isArray(node)) {
+    for (const item of node) {
+      collectYoutubeVideos(item, out);
+      if (out.length >= 10) break;
+    }
+    return;
+  }
+  const vr = Reflect.get(node, "videoRenderer");
+  if (typeof vr === "object" && vr !== null) {
+    const id = Reflect.get(vr, "videoId");
+    const title = ytText(Reflect.get(vr, "title"));
+    const artist =
+      ytText(Reflect.get(vr, "ownerText")) || ytText(Reflect.get(vr, "longBylineText")) || "YouTube";
+    const duration = ytText(Reflect.get(vr, "lengthText"));
+    if (typeof id === "string" && id && title && duration) {
+      out.push({
+        provider: "youtube",
+        id,
+        title,
+        artist,
+        duration,
+        thumbnail: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+      });
+    }
+    return;
+  }
+  for (const val of Object.values(node)) {
+    collectYoutubeVideos(val, out);
+    if (out.length >= 10) break;
+  }
+}
+
+async function searchYoutubeDirect(q: string): Promise<SearchSongResult[]> {
+  try {
+    const res = await fetch("https://www.youtube.com/youtubei/v1/search?prettyPrint=false", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        context: {
+          client: {
+            clientName: "WEB",
+            clientVersion: "2.20240529.01.00",
+            hl: "en",
+            gl: "US",
+          },
+        },
+        query: q,
+      }),
+    });
+    if (!res.ok) return [];
+    const data: unknown = await res.json().catch(() => null);
+    const out: SearchSongResult[] = [];
+    collectYoutubeVideos(data, out);
+    return out;
+  } catch {
+    return [];
+  }
+}
+
 async function performSongSearch(q: string, source: "spotify" | "youtube"): Promise<SearchSongResult[]> {
   if (source === "spotify") {
     const token = await getSpotifyToken();
@@ -84,25 +160,24 @@ async function performSongSearch(q: string, source: "spotify" | "youtube"): Prom
       const direct = await searchSpotifyWithUserToken(q, token);
       if (direct.length > 0) return direct;
     }
-    try {
-      const serverRes = await searchSongs({ q, source: "spotify" });
-      if (serverRes.results.length > 0) return serverRes.results;
-    } catch (err: unknown) {
-      const msg = err instanceof ApiError ? String((err.body as { error?: string } | null)?.error ?? "") : "";
-      if (msg !== "SPOTIFY_NOT_CONFIGURED") throw err;
-    }
-    // Fallback to YouTube results when Spotify server credentials aren't configured.
-    const ytFallback = await searchSongs({ q, source: "youtube" });
-    return ytFallback.results;
+    const serverRes = await searchSongs({ q, source: "spotify" });
+    return serverRes.results;
   }
-  const ytRes = await searchSongs({ q, source: "youtube" });
-  return ytRes.results;
+
+  try {
+    const ytRes = await searchSongs({ q, source: "youtube" });
+    if (ytRes.results.length > 0) return ytRes.results;
+  } catch {
+    // Fall back to direct client YouTube search when Vercel IP is blocked.
+  }
+  return searchYoutubeDirect(q);
 }
 
 type SearchSongResult = SearchSongsOutput["results"][number];
 
 const PLAYLISTS_KEY = "bunker.jam.playlists.v1";
 const HISTORY_KEY = "bunker.jam.history.v1";
+const SESSION_KEY = "bunker.jam.session.v1";
 
 function makeUid(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -134,6 +209,8 @@ export function JamPlayer() {
   const [activePlaylistId, setActivePlaylistId] = useState<string | null>(null);
   const [playlistName, setPlaylistName] = useState("");
   const [spotifyConnected, setSpotifyConnected] = useState(false);
+  const [inSession, setInSession] = useState(false);
+  const [partnerInSession, setPartnerInSession] = useState(false);
 
   const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
   const stateRef = useRef<{ jam: JamState | null; queue: JamTrack[]; playlists: JamPlaylist[] }>({
@@ -169,6 +246,18 @@ export function JamPlayer() {
     void handleSpotifyCallback().then(() =>
       getSpotifyToken().then((t) => setSpotifyConnected(Boolean(t))),
     );
+    AsyncStorage.getItem(SESSION_KEY)
+      .then((raw) => {
+        if (raw === "1") {
+          setInSession(true);
+          void audio?.setAudioModeAsync({
+            playsInSilentMode: true,
+            shouldPlayInBackground: true,
+            interruptionMode: "mixWithOthers",
+          }).catch(() => {});
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const persistPlaylists = (next: JamPlaylist[]) => {
@@ -316,6 +405,11 @@ export function JamPlayer() {
         }
         if (Array.isArray(p.queue)) setQueue(p.queue as JamTrack[]);
         if (Array.isArray(p.playlists)) persistPlaylists(p.playlists as JamPlaylist[]);
+      })
+      .on("broadcast", { event: "session_state" }, (msg) => {
+        const p = typeof msg.payload === "object" && msg.payload !== null ? (msg.payload as Record<string, unknown>) : null;
+        if (!p || p.fromId === userId) return;
+        setPartnerInSession(Boolean(p.active));
       })
       .on("broadcast", { event: "jam_request" }, (msg) => {
         const p = typeof msg.payload === "object" && msg.payload !== null ? (msg.payload as Record<string, unknown>) : null;
@@ -482,34 +576,10 @@ export function JamPlayer() {
     setError("YouTube blocked embedding for this song — try another upload or play it on Spotify.");
   };
 
-  const playSearchItem = async (item: SearchSongResult) => {
+  const playSearchItem = (item: SearchSongResult) => {
     triedEmbedIdsRef.current.clear();
     setSpotifyQuery("");
     setYtQuery("");
-    if (item.provider === "youtube" || (spotifyConnected && Platform.OS === "web")) {
-      playTrack(toTrack(item));
-      return;
-    }
-    tick();
-    setResults([]);
-    try {
-      const yt = await searchSongs({ q: `${item.title} ${item.artist} lyrics audio`, source: "youtube" });
-      const best = yt.results[0];
-      if (best) {
-        playTrack({
-          provider: "youtube",
-          id: best.id,
-          uid: makeUid(),
-          title: item.title,
-          artist: item.artist,
-          duration: item.duration || best.duration,
-          thumbnail: item.thumbnail || best.thumbnail,
-        });
-        return;
-      }
-    } catch {
-      // Fall back to Spotify embed if YouTube lookup fails.
-    }
     playTrack(toTrack(item));
   };
 
@@ -555,39 +625,14 @@ export function JamPlayer() {
     });
   };
 
-  const addToQueue = async (item: SearchSongResult) => {
+  const addToQueue = (item: SearchSongResult) => {
     tick();
     setSpotifyQuery("");
     setYtQuery("");
     setResults([]);
     if (!jam) {
-      await playSearchItem(item);
+      playSearchItem(item);
       return;
-    }
-    if (item.provider === "spotify" && (!spotifyConnected || Platform.OS !== "web")) {
-      try {
-        const yt = await searchSongs({ q: `${item.title} ${item.artist} lyrics audio`, source: "youtube" });
-        const best = yt.results[0];
-        if (best) {
-          syncAll({
-            queue: [
-              ...queue,
-              {
-                provider: "youtube",
-                id: best.id,
-                uid: makeUid(),
-                title: item.title,
-                artist: item.artist,
-                duration: item.duration || best.duration,
-                thumbnail: item.thumbnail || best.thumbnail,
-              },
-            ],
-          });
-          return;
-        }
-      } catch {
-        // Fall back to Spotify track entry.
-      }
     }
     syncAll({ queue: [...queue, toTrack(item)] });
   };
@@ -1046,47 +1091,85 @@ export function JamPlayer() {
   return (
     <View className="px-margin pt-pause">
       {/* Header */}
-      <View className="flex-row items-center justify-between pb-2">
+      <View className="flex-row flex-wrap items-center justify-between gap-2 pb-2">
         <Display medium className="text-[22px] leading-[28px]">
           Music Player
         </Display>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => {
-            tick();
-            if (spotifyConnected) {
-              disconnectSpotify();
-              setSpotifyConnected(false);
-              setError(null);
-            } else if (isSpotifyConfigured()) {
-              setError(null);
-              void startSpotifyLogin().then((res) => {
-                if (!res.ok) {
-                  setError(res.error);
-                  return;
+        <View className="flex-row flex-wrap items-center gap-2">
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              tick();
+              const next = !inSession;
+              setInSession(next);
+              void AsyncStorage.setItem(SESSION_KEY, next ? "1" : "0").catch(() => {});
+              if (next) {
+                void audio?.setAudioModeAsync({
+                  playsInSilentMode: true,
+                  shouldPlayInBackground: true,
+                  interruptionMode: "mixWithOthers",
+                }).catch(() => {});
+                if (channelRef.current && userId) {
+                  void channelRef.current.send({ type: "broadcast", event: "jam_request", payload: { fromId: userId } });
                 }
-                setSpotifyConnected(true);
-                if (spotifyQuery.trim().length >= 2) {
-                  void runSearch("spotify");
-                }
-              });
-            } else {
-              setError(
-                `Add EXPO_PUBLIC_SPOTIFY_CLIENT_ID in expo/eas.json & ${getSpotifyRedirectUri()} in Spotify Dashboard. Full audio already plays via ▶ Play Full Audio.`,
-              );
-            }
-          }}
-          className="rounded-full px-3.5 py-1.5 active:opacity-80"
-          style={{
-            backgroundColor: spotifyConnected ? "rgba(16, 185, 129, 0.2)" : "rgba(15, 16, 40, 0.78)",
-            borderWidth: 1,
-            borderColor: spotifyConnected ? "rgba(52, 211, 153, 0.55)" : "rgba(196, 181, 253, 0.35)",
-          }}
-        >
-          <Text className="text-[12px] font-medium text-foreground">
-            {spotifyConnected ? "Spotify Connected ✓" : "Connect Spotify"}
-          </Text>
-        </Pressable>
+              }
+              if (channelRef.current && userId) {
+                void channelRef.current.send({
+                  type: "broadcast",
+                  event: "session_state",
+                  payload: { fromId: userId, active: next },
+                });
+              }
+            }}
+            className="rounded-full px-3 py-1.5 active:opacity-80"
+            style={{
+              backgroundColor: inSession ? "rgba(139, 92, 246, 0.28)" : "rgba(15, 16, 40, 0.78)",
+              borderWidth: 1,
+              borderColor: inSession ? "#a78bfa" : "rgba(196, 181, 253, 0.35)",
+            }}
+          >
+            <Text className="text-[12px] font-medium text-foreground">
+              {inSession ? (partnerInSession ? "In Session (Both) ✓" : "In Session ✓") : "🎧 Join Session"}
+            </Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              tick();
+              if (spotifyConnected) {
+                disconnectSpotify();
+                setSpotifyConnected(false);
+                setError(null);
+              } else if (isSpotifyConfigured()) {
+                setError(null);
+                void startSpotifyLogin().then((res) => {
+                  if (!res.ok) {
+                    setError(res.error);
+                    return;
+                  }
+                  setSpotifyConnected(true);
+                  if (spotifyQuery.trim().length >= 2) {
+                    void runSearch("spotify");
+                  }
+                });
+              } else {
+                setError(
+                  `Add EXPO_PUBLIC_SPOTIFY_CLIENT_ID in expo/eas.json & ${getSpotifyRedirectUri()} in Spotify Dashboard.`,
+                );
+              }
+            }}
+            className="rounded-full px-3.5 py-1.5 active:opacity-80"
+            style={{
+              backgroundColor: spotifyConnected ? "rgba(16, 185, 129, 0.2)" : "rgba(15, 16, 40, 0.78)",
+              borderWidth: 1,
+              borderColor: spotifyConnected ? "rgba(52, 211, 153, 0.55)" : "rgba(196, 181, 253, 0.35)",
+            }}
+          >
+            <Text className="text-[12px] font-medium text-foreground">
+              {spotifyConnected ? "Spotify Connected ✓" : "Connect Spotify"}
+            </Text>
+          </Pressable>
+        </View>
       </View>
       <Text
         className="pb-item text-[14px] text-foreground/90"

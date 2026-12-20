@@ -73,7 +73,7 @@ export function MusicProvider({ children }: { children: ReactNode }) {
   });
 
   useEffect(() => {
-    audio?.setAudioModeAsync({ playsInSilentMode: true, interruptionMode: "mixWithOthers" }).catch(() => {});
+    audio?.setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: "mixWithOthers" }).catch(() => {});
     return () => {
       player.current?.remove();
       Object.values(ambientPlayers.current).forEach((p) => p.remove());
