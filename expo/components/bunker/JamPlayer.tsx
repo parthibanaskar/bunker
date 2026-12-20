@@ -564,7 +564,7 @@ export function JamPlayer() {
       await playSearchItem(item);
       return;
     }
-    if (item.provider === "spotify" && !spotifyConnected) {
+    if (item.provider === "spotify" && (!spotifyConnected || Platform.OS !== "web")) {
       try {
         const yt = await searchSongs({ q: `${item.title} ${item.artist} lyrics audio`, source: "youtube" });
         const best = yt.results[0];

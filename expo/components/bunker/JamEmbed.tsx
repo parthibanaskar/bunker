@@ -90,12 +90,21 @@ export function JamEmbed({
 }: JamEmbedProps) {
   const webRef = useRef<WebView<object> | null>(null);
   const startSec = useMemo(() => liveJamSeconds(jam, clockOffsetMs), [jam.id, jam.provider]);
+  const lastSyncedPosRef = useRef<number>(jam.positionMs);
 
   useEffect(() => {
     if (jam.provider !== "youtube" || !webRef.current) return;
     const cmd = jam.isPlaying ? "player && player.playVideo && player.playVideo();" : "player && player.pauseVideo && player.pauseVideo();";
     webRef.current.injectJavaScript(`${cmd} true;`);
   }, [jam.isPlaying, jam.provider]);
+
+  useEffect(() => {
+    if (jam.provider !== "youtube" || !webRef.current) return;
+    if (Math.abs(jam.positionMs - lastSyncedPosRef.current) < 1500) return;
+    lastSyncedPosRef.current = jam.positionMs;
+    const sec = Math.max(0, Math.floor(liveJamSeconds(jam, clockOffsetMs)));
+    webRef.current.injectJavaScript(`player && player.seekTo && player.seekTo(${sec}, true); true;`);
+  }, [clockOffsetMs, jam]);
 
   const handleMessage = (event: WebViewMessageEvent) => {
     try {
