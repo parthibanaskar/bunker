@@ -1,0 +1,12 @@
+# Roadmap
+- [x] Sign-in + pairing two people with an invite code
+- [x] Lounge: shared decor, partner online status, chat
+- [x] Music room: synced built-in tracks, shared room sounds
+- [x] Game room: Sea Battle
+- [ ] Chat: hearts, Seen, photos, typing indicator, knock, pin a note to the wall
+- [ ] Room: more decoration items, grouped in the picker
+- [ ] Diary room: shared journal, time capsules, Wrapped, other cute shared things
+- [ ] Pool game (user picked it; next to build)
+- [ ] Spotify sync in the music room (both have Premium; waits on the user's Spotify developer app Client ID + secret)
+- [ ] More games later: Uno-style cards, Mini golf
+- [ ] Before App Store release: delete-account option, privacy page

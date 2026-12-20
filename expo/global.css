@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* RGB channels so tailwind.config.ts can add alpha; lib/theme.ts mirrors them as hex. Bunker is a
+   night-time room, so both appearances are the same midnight navy lit by violet and teal neon. */
+@layer base {
+  :root {
+    --background: 11 13 36;
+    --foreground: 241 239 255;
+    --card: 21 24 58;
+    --card-foreground: 241 239 255;
+    --primary: 124 77 240;
+    --primary-foreground: 255 255 255;
+    --secondary: 30 34 80;
+    --secondary-foreground: 241 239 255;
+    --muted: 30 34 80;
+    --muted-foreground: 166 163 204;
+    --accent: 45 212 191;
+    --accent-foreground: 6 30 34;
+    --destructive: 255 107 129;
+    --destructive-foreground: 43 6 14;
+    --border: 42 46 92;
+    --input: 26 29 69;
+  }
+
+  .dark:root {
+    --background: 11 13 36;
+    --foreground: 241 239 255;
+    --card: 21 24 58;
+    --card-foreground: 241 239 255;
+    --primary: 124 77 240;
+    --primary-foreground: 255 255 255;
+    --secondary: 30 34 80;
+    --secondary-foreground: 241 239 255;
+    --muted: 30 34 80;
+    --muted-foreground: 166 163 204;
+    --accent: 45 212 191;
+    --accent-foreground: 6 30 34;
+    --destructive: 255 107 129;
+    --destructive-foreground: 43 6 14;
+    --border: 42 46 92;
+    --input: 26 29 69;
+  }
+}
+
+/* react-native-web lets Text flex-shrink (native Yoga does not), so a one-line
+   tab label in the fixed-height tab item gets squeezed and clips its glyphs. */
+[role="tablist"] [role="tab"] > div[dir] {
+  flex-shrink: 0;
+}

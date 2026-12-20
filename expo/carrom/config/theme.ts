@@ -1,0 +1,47 @@
+export const CARROM_PALETTE = {
+  boardSurface: "#E8C98F",
+  boardHighlight: "#F5DBAA",
+  boardEdge: "#CCA364",
+  frame: "#4A2C1A",
+  frameHighlight: "#694127",
+  frameShadow: "#28160C",
+  pockets: "#14100D",
+  pocketShadow: "#231B16",
+  brass: "#C9A24B",
+  brassLight: "#EBD081",
+  brassDark: "#8B6920",
+  background: "#1B1410",
+  panel: "rgba(42, 31, 24, 0.85)",
+  panelSolid: "#2A1F18",
+  accent: "#FFC93C",
+  text: "#FFFFFF",
+  muted: "#BFA995",
+  crimson: "#96281B",
+  espresso: "#2B1B12",
+  whitePiece: "#FAF2DF",
+  whiteRim: "#DFCFAF",
+  blackPiece: "#241E1B",
+  blackRim: "#423730",
+  queenRed: "#D62839",
+  queenRim: "#FF6B78",
+  strikerCore: "#FFF7E2",
+} as const;
+
+export const CARROM_FONTS = {
+  heading: "Rajdhani, ui-sans-serif, system-ui, sans-serif",
+  body: "Inter, ui-sans-serif, system-ui, sans-serif",
+} as const;
+
+export const CARROM_BOARD_SPEC = {
+  size: 600,
+  frameWidth: 40,
+  center: 300,
+  pocketOffset: 68,
+  pocketRadius: 21,
+  pieceRadius: 12.2,
+  strikerRadius: 16.5,
+  baselineOffset: 108,
+  baselineHalfSpan: 136,
+  endCircleR: 13,
+  centerCircleR: 60,
+} as const;

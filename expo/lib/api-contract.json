@@ -1,0 +1,3880 @@
+{
+  "apiVersion": 1,
+  "unknownEnumValue": "__unknown__",
+  "operations": [
+    {
+      "name": "actTruthDareSync",
+      "method": "POST",
+      "path": "/api/public/truth-dare",
+      "file": "src/routes/api/public/truth-dare.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "set_mode"
+              },
+              "mode": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "normal"
+                  },
+                  {
+                    "type": "string",
+                    "const": "flirty"
+                  },
+                  {
+                    "type": "string",
+                    "const": "dark"
+                  }
+                ]
+              },
+              "intensity": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "mild"
+                  },
+                  {
+                    "type": "string",
+                    "const": "medium"
+                  },
+                  {
+                    "type": "string",
+                    "const": "spicy"
+                  }
+                ]
+              },
+              "ageConfirmed": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "type",
+              "mode",
+              "intensity"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "toggle_pack"
+              },
+              "packId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "packId"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "add_custom_card"
+              },
+              "card": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "mode": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "const": "normal"
+                      },
+                      {
+                        "type": "string",
+                        "const": "flirty"
+                      },
+                      {
+                        "type": "string",
+                        "const": "dark"
+                      }
+                    ]
+                  },
+                  "type": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "const": "truth"
+                      },
+                      {
+                        "type": "string",
+                        "const": "dare"
+                      }
+                    ]
+                  },
+                  "intensity": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "const": "mild"
+                      },
+                      {
+                        "type": "string",
+                        "const": "medium"
+                      },
+                      {
+                        "type": "string",
+                        "const": "spicy"
+                      }
+                    ]
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "requires_players": {
+                    "type": "number"
+                  },
+                  "requires_props": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "mode",
+                  "type",
+                  "intensity",
+                  "text",
+                  "tags",
+                  "requires_players",
+                  "requires_props"
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "card"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "delete_custom_card"
+              },
+              "id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "spin"
+              },
+              "targetUserId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "draw_card"
+              },
+              "playerId": {
+                "type": "string"
+              },
+              "chosenType": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "truth"
+                  },
+                  {
+                    "type": "string",
+                    "const": "dare"
+                  },
+                  {
+                    "type": "string",
+                    "const": "mystery"
+                  }
+                ]
+              },
+              "revealedType": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "truth"
+                  },
+                  {
+                    "type": "string",
+                    "const": "dare"
+                  }
+                ]
+              },
+              "card": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "mode": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "const": "normal"
+                      },
+                      {
+                        "type": "string",
+                        "const": "flirty"
+                      },
+                      {
+                        "type": "string",
+                        "const": "dark"
+                      }
+                    ]
+                  },
+                  "type": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "const": "truth"
+                      },
+                      {
+                        "type": "string",
+                        "const": "dare"
+                      }
+                    ]
+                  },
+                  "intensity": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "const": "mild"
+                      },
+                      {
+                        "type": "string",
+                        "const": "medium"
+                      },
+                      {
+                        "type": "string",
+                        "const": "spicy"
+                      }
+                    ]
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "requires_players": {
+                    "type": "number"
+                  },
+                  "requires_props": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "mode",
+                  "type",
+                  "intensity",
+                  "text",
+                  "tags",
+                  "requires_players",
+                  "requires_props"
+                ]
+              },
+              "resolvedText": {
+                "type": "string"
+              },
+              "resetUsedPool": {
+                "type": "boolean"
+              },
+              "replacePreviousCardId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "playerId",
+              "chosenType",
+              "revealedType",
+              "card",
+              "resolvedText"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "double_dare"
+              },
+              "twistText": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "twistText"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "lie_guess"
+              },
+              "guess": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "truth"
+                  },
+                  {
+                    "type": "string",
+                    "const": "lie"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "guess"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "lie_reveal"
+              },
+              "actualWasTruth": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "type",
+              "actualWasTruth"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "group_vote"
+              },
+              "targetUserId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "targetUserId"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "finalize_group_vote"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "resolve_turn"
+              },
+              "outcome": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "done"
+                  },
+                  {
+                    "type": "string",
+                    "const": "skip"
+                  },
+                  {
+                    "type": "string",
+                    "const": "not_comfortable"
+                  }
+                ]
+              },
+              "skipPenaltyPoints": {
+                "type": "number"
+              },
+              "scoringEnabled": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "type",
+              "outcome"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "set_recap"
+              },
+              "bestMomentText": {
+                "type": "string"
+              },
+              "funniestPlayerId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "reset_game"
+              },
+              "totalRounds": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          }
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "gameId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "myUserId": {
+            "type": "string"
+          },
+          "myName": {
+            "type": "string"
+          },
+          "partnerUserId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "partnerName": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "state": {
+            "type": "object",
+            "properties": {
+              "v": {
+                "type": "number",
+                "const": 1
+              },
+              "hostUserId": {
+                "type": "string"
+              },
+              "partnerUserId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "mode": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "normal"
+                  },
+                  {
+                    "type": "string",
+                    "const": "flirty"
+                  },
+                  {
+                    "type": "string",
+                    "const": "dark"
+                  }
+                ]
+              },
+              "intensity": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "mild"
+                  },
+                  {
+                    "type": "string",
+                    "const": "medium"
+                  },
+                  {
+                    "type": "string",
+                    "const": "spicy"
+                  }
+                ]
+              },
+              "ageConfirmed": {
+                "type": "boolean"
+              },
+              "enabledPacks": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "customCards": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "mode": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "normal"
+                        },
+                        {
+                          "type": "string",
+                          "const": "flirty"
+                        },
+                        {
+                          "type": "string",
+                          "const": "dark"
+                        }
+                      ]
+                    },
+                    "type": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "truth"
+                        },
+                        {
+                          "type": "string",
+                          "const": "dare"
+                        }
+                      ]
+                    },
+                    "intensity": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "mild"
+                        },
+                        {
+                          "type": "string",
+                          "const": "medium"
+                        },
+                        {
+                          "type": "string",
+                          "const": "spicy"
+                        }
+                      ]
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "tags": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "requires_players": {
+                      "type": "number"
+                    },
+                    "requires_props": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "mode",
+                    "type",
+                    "intensity",
+                    "text",
+                    "tags",
+                    "requires_players",
+                    "requires_props"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "phase": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "table"
+                  },
+                  {
+                    "type": "string",
+                    "const": "card"
+                  },
+                  {
+                    "type": "string",
+                    "const": "results"
+                  }
+                ]
+              },
+              "round": {
+                "type": "number"
+              },
+              "totalRounds": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "turnsInRound": {
+                "type": "number"
+              },
+              "spotlightUserId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "recentPlayerIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "spinSeq": {
+                "type": "number"
+              },
+              "usedCardIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "turn": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "playerId": {
+                        "type": "string"
+                      },
+                      "chosenType": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "truth"
+                          },
+                          {
+                            "type": "string",
+                            "const": "dare"
+                          },
+                          {
+                            "type": "string",
+                            "const": "mystery"
+                          }
+                        ]
+                      },
+                      "revealedType": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "truth"
+                          },
+                          {
+                            "type": "string",
+                            "const": "dare"
+                          }
+                        ]
+                      },
+                      "isMystery": {
+                        "type": "boolean"
+                      },
+                      "card": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "mode": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "const": "normal"
+                              },
+                              {
+                                "type": "string",
+                                "const": "flirty"
+                              },
+                              {
+                                "type": "string",
+                                "const": "dark"
+                              }
+                            ]
+                          },
+                          "type": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "const": "truth"
+                              },
+                              {
+                                "type": "string",
+                                "const": "dare"
+                              }
+                            ]
+                          },
+                          "intensity": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "const": "mild"
+                              },
+                              {
+                                "type": "string",
+                                "const": "medium"
+                              },
+                              {
+                                "type": "string",
+                                "const": "spicy"
+                              }
+                            ]
+                          },
+                          "text": {
+                            "type": "string"
+                          },
+                          "tags": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "requires_players": {
+                            "type": "number"
+                          },
+                          "requires_props": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "mode",
+                          "type",
+                          "intensity",
+                          "text",
+                          "tags",
+                          "requires_players",
+                          "requires_props"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "resolvedText": {
+                        "type": "string"
+                      },
+                      "doubleDareChallengerId": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "doubleDareTwist": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "lieDetectorStep": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "idle"
+                          },
+                          {
+                            "type": "string",
+                            "const": "guessing"
+                          },
+                          {
+                            "type": "string",
+                            "const": "revealed"
+                          }
+                        ]
+                      },
+                      "lieGuesses": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "const": "truth"
+                            },
+                            {
+                              "type": "string",
+                              "const": "lie"
+                            }
+                          ]
+                        }
+                      },
+                      "groupVotes": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {
+                          "type": "string"
+                        }
+                      },
+                      "groupVoteWinnerId": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "playerId",
+                      "chosenType",
+                      "revealedType",
+                      "isMystery",
+                      "card",
+                      "resolvedText",
+                      "doubleDareChallengerId",
+                      "doubleDareTwist",
+                      "lieDetectorStep",
+                      "lieGuesses",
+                      "groupVotes",
+                      "groupVoteWinnerId"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "scores": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "number"
+                }
+              },
+              "streaks": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "number"
+                }
+              },
+              "truthsDone": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "number"
+                }
+              },
+              "daresDone": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "number"
+                }
+              },
+              "skips": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "number"
+                }
+              },
+              "doubleDaresLeft": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "number"
+                }
+              },
+              "lieGuessesCorrect": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "number"
+                }
+              },
+              "crowdVotes": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "number"
+                }
+              },
+              "bestMomentText": {
+                "type": "string"
+              },
+              "funniestPlayerId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "finished": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "v",
+              "hostUserId",
+              "partnerUserId",
+              "mode",
+              "intensity",
+              "ageConfirmed",
+              "enabledPacks",
+              "customCards",
+              "phase",
+              "round",
+              "totalRounds",
+              "turnsInRound",
+              "spotlightUserId",
+              "recentPlayerIds",
+              "spinSeq",
+              "usedCardIds",
+              "turn",
+              "scores",
+              "streaks",
+              "truthsDone",
+              "daresDone",
+              "skips",
+              "doubleDaresLeft",
+              "lieGuessesCorrect",
+              "crowdVotes",
+              "bestMomentText",
+              "funniestPlayerId",
+              "finished"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "gameId",
+          "myUserId",
+          "myName",
+          "partnerUserId",
+          "partnerName",
+          "updatedAt",
+          "state"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "createBunker",
+      "method": "POST",
+      "path": "/api/public/bunker",
+      "file": "src/routes/api/public/bunker.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "createDiaryItem",
+      "method": "POST",
+      "path": "/api/public/diary",
+      "file": "src/routes/api/public/diary.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "journal",
+              "private",
+              "vibe",
+              "tile",
+              "capsule",
+              "wish",
+              "dailyAnswer"
+            ]
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "mood": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "energy": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 180
+          },
+          "tileKind": {
+            "type": "string",
+            "enum": [
+              "quote",
+              "memory",
+              "date",
+              "song",
+              "swatch",
+              "photo"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "accent": {
+            "type": "string",
+            "maxLength": 24
+          },
+          "emoji": {
+            "type": "string",
+            "maxLength": 16
+          },
+          "photoPath": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "opensAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "day": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "createGame",
+      "method": "POST",
+      "path": "/api/public/games",
+      "file": "src/routes/api/public/games.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "seabattle"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "deleteDiaryItem",
+      "method": "DELETE",
+      "path": "/api/public/diary",
+      "file": "src/routes/api/public/diary.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "journal",
+              "wish"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "kind",
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getArcadeStats",
+      "method": "GET",
+      "path": "/api/public/arcade",
+      "file": "src/routes/api/public/arcade.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "pool": {
+            "type": "object",
+            "properties": {
+              "wins": {
+                "type": "number"
+              },
+              "losses": {
+                "type": "number"
+              },
+              "bestScore": {
+                "type": "number"
+              },
+              "matches": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "wins",
+              "losses",
+              "bestScore",
+              "matches"
+            ],
+            "additionalProperties": false
+          },
+          "carrom": {
+            "type": "object",
+            "properties": {
+              "wins": {
+                "type": "number"
+              },
+              "losses": {
+                "type": "number"
+              },
+              "bestScore": {
+                "type": "number"
+              },
+              "matches": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "wins",
+              "losses",
+              "bestScore",
+              "matches"
+            ],
+            "additionalProperties": false
+          },
+          "uno": {
+            "type": "object",
+            "properties": {
+              "wins": {
+                "type": "number"
+              },
+              "losses": {
+                "type": "number"
+              },
+              "bestScore": {
+                "type": "number"
+              },
+              "matches": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "wins",
+              "losses",
+              "bestScore",
+              "matches"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "pool",
+          "carrom",
+          "uno"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getDiary",
+      "method": "GET",
+      "path": "/api/public/diary",
+      "file": "src/routes/api/public/diary.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "tzMinutes": {
+            "type": "integer",
+            "minimum": -840,
+            "maximum": 840
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "bunkerCreatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "serverNow": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "myName": {
+            "type": "string"
+          },
+          "partnerName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "myVibe": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "mood": {
+                    "type": "string"
+                  },
+                  "energy": {
+                    "type": "number"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "updatedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  }
+                },
+                "required": [
+                  "mood",
+                  "energy",
+                  "note",
+                  "updatedAt"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "partnerVibe": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "mood": {
+                    "type": "string"
+                  },
+                  "energy": {
+                    "type": "number"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "updatedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  }
+                },
+                "required": [
+                  "mood",
+                  "energy",
+                  "note",
+                  "updatedAt"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tiles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "quote",
+                    "memory",
+                    "date",
+                    "song",
+                    "swatch",
+                    "photo"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "accent": {
+                  "type": "string"
+                },
+                "emoji": {
+                  "type": "string"
+                },
+                "photoUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "mine": {
+                  "type": "boolean"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "title",
+                "text",
+                "accent",
+                "emoji",
+                "photoUrl",
+                "mine",
+                "createdAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "journal": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "body": {
+                  "type": "string"
+                },
+                "mood": {
+                  "type": "string"
+                },
+                "mine": {
+                  "type": "boolean"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                }
+              },
+              "required": [
+                "id",
+                "body",
+                "mood",
+                "mine",
+                "createdAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "privateDiary": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "body": {
+                  "type": "string"
+                },
+                "mood": {
+                  "type": "string"
+                },
+                "mine": {
+                  "type": "boolean"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                }
+              },
+              "required": [
+                "id",
+                "body",
+                "mood",
+                "mine",
+                "createdAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "moodStats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "mood": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "mood",
+                "count"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "capsules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "mine": {
+                  "type": "boolean"
+                },
+                "opensAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                "body": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "mine",
+                "opensAt",
+                "createdAt",
+                "body"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "wishes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "mine": {
+                  "type": "boolean"
+                },
+                "doneAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "mine",
+                "doneAt",
+                "createdAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "dailyQuestion": {
+            "type": "object",
+            "properties": {
+              "day": {
+                "type": "string"
+              },
+              "prompt": {
+                "type": "string"
+              },
+              "myAnswer": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "partnerAnswer": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "history": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "day": {
+                      "type": "string"
+                    },
+                    "prompt": {
+                      "type": "string"
+                    },
+                    "myAnswer": {
+                      "type": "string"
+                    },
+                    "partnerAnswer": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "day",
+                    "prompt",
+                    "myAnswer",
+                    "partnerAnswer"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "day",
+              "prompt",
+              "myAnswer",
+              "partnerAnswer",
+              "history"
+            ],
+            "additionalProperties": false
+          },
+          "wrapped": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "messagesMine": {
+                    "type": "number"
+                  },
+                  "messagesTheirs": {
+                    "type": "number"
+                  },
+                  "photos": {
+                    "type": "number"
+                  },
+                  "knocksMine": {
+                    "type": "number"
+                  },
+                  "knocksTheirs": {
+                    "type": "number"
+                  },
+                  "heartsMine": {
+                    "type": "number"
+                  },
+                  "heartsTheirs": {
+                    "type": "number"
+                  },
+                  "busiestHour": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "daysChatted": {
+                    "type": "number"
+                  },
+                  "longestStreak": {
+                    "type": "number"
+                  },
+                  "gamesPlayed": {
+                    "type": "number"
+                  },
+                  "winsMine": {
+                    "type": "number"
+                  },
+                  "winsTheirs": {
+                    "type": "number"
+                  },
+                  "journalEntries": {
+                    "type": "number"
+                  },
+                  "capsules": {
+                    "type": "number"
+                  },
+                  "wishesDone": {
+                    "type": "number"
+                  },
+                  "questionsAnswered": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "messagesMine",
+                  "messagesTheirs",
+                  "photos",
+                  "knocksMine",
+                  "knocksTheirs",
+                  "heartsMine",
+                  "heartsTheirs",
+                  "busiestHour",
+                  "daysChatted",
+                  "longestStreak",
+                  "gamesPlayed",
+                  "winsMine",
+                  "winsTheirs",
+                  "journalEntries",
+                  "capsules",
+                  "wishesDone",
+                  "questionsAnswered"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "bunkerCreatedAt",
+          "serverNow",
+          "myName",
+          "partnerName",
+          "myVibe",
+          "partnerVibe",
+          "tiles",
+          "journal",
+          "privateDiary",
+          "moodStats",
+          "capsules",
+          "wishes",
+          "dailyQuestion",
+          "wrapped"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getGame",
+      "method": "GET",
+      "path": "/api/public/game",
+      "file": "src/routes/api/public/game.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "myTurn": {
+            "type": "boolean"
+          },
+          "won": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "me": {
+            "type": "object",
+            "properties": {
+              "ready": {
+                "type": "boolean"
+              },
+              "ships": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "incoming": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "ready",
+              "ships",
+              "incoming"
+            ],
+            "additionalProperties": false
+          },
+          "them": {
+            "type": "object",
+            "properties": {
+              "ready": {
+                "type": "boolean"
+              },
+              "shots": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "cell": {
+                      "type": "number"
+                    },
+                    "hit": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "cell",
+                    "hit"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "sunk": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "remaining": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "ready",
+              "shots",
+              "sunk",
+              "remaining"
+            ],
+            "additionalProperties": false
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "myTurn",
+          "won",
+          "me",
+          "them",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getHome",
+      "method": "GET",
+      "path": "/api/public/home",
+      "file": "src/routes/api/public/home.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "me": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "displayName": {
+                "type": "string"
+              },
+              "color": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "displayName",
+              "color"
+            ],
+            "additionalProperties": false
+          },
+          "rooms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "inviteCode": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                "partnerName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "partnerLastSeenAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "inviteCode",
+                "createdAt",
+                "partnerName",
+                "partnerLastSeenAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "bunker": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "inviteCode": {
+                    "type": "string"
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  "decor": {
+                    "maxItems": 24,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "kind": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "x": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "x",
+                        "y"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "pinnedNote": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "lastKnockAt": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "partner": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "displayName": {
+                            "type": "string"
+                          },
+                          "color": {
+                            "type": "string"
+                          },
+                          "lastSeenAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "displayName",
+                          "color",
+                          "lastSeenAt"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "inviteCode",
+                  "createdAt",
+                  "decor",
+                  "pinnedNote",
+                  "lastKnockAt",
+                  "partner"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "serverNow": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          }
+        },
+        "required": [
+          "me",
+          "rooms",
+          "bunker",
+          "serverNow"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getMusic",
+      "method": "GET",
+      "path": "/api/public/music",
+      "file": "src/routes/api/public/music.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "trackId": {
+            "type": "string"
+          },
+          "isPlaying": {
+            "type": "boolean"
+          },
+          "positionMs": {
+            "type": "number"
+          },
+          "ambient": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "updatedByMe": {
+            "type": "boolean"
+          },
+          "serverNow": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          }
+        },
+        "required": [
+          "trackId",
+          "isPlaying",
+          "positionMs",
+          "ambient",
+          "updatedAt",
+          "updatedByMe",
+          "serverNow"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getTruthDareSync",
+      "method": "GET",
+      "path": "/api/public/truth-dare",
+      "file": "src/routes/api/public/truth-dare.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "gameId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "myUserId": {
+            "type": "string"
+          },
+          "myName": {
+            "type": "string"
+          },
+          "partnerUserId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "partnerName": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "state": {
+            "type": "object",
+            "properties": {
+              "v": {
+                "type": "number",
+                "const": 1
+              },
+              "hostUserId": {
+                "type": "string"
+              },
+              "partnerUserId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "mode": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "normal"
+                  },
+                  {
+                    "type": "string",
+                    "const": "flirty"
+                  },
+                  {
+                    "type": "string",
+                    "const": "dark"
+                  }
+                ]
+              },
+              "intensity": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "mild"
+                  },
+                  {
+                    "type": "string",
+                    "const": "medium"
+                  },
+                  {
+                    "type": "string",
+                    "const": "spicy"
+                  }
+                ]
+              },
+              "ageConfirmed": {
+                "type": "boolean"
+              },
+              "enabledPacks": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "customCards": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "mode": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "normal"
+                        },
+                        {
+                          "type": "string",
+                          "const": "flirty"
+                        },
+                        {
+                          "type": "string",
+                          "const": "dark"
+                        }
+                      ]
+                    },
+                    "type": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "truth"
+                        },
+                        {
+                          "type": "string",
+                          "const": "dare"
+                        }
+                      ]
+                    },
+                    "intensity": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "mild"
+                        },
+                        {
+                          "type": "string",
+                          "const": "medium"
+                        },
+                        {
+                          "type": "string",
+                          "const": "spicy"
+                        }
+                      ]
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "tags": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "requires_players": {
+                      "type": "number"
+                    },
+                    "requires_props": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "mode",
+                    "type",
+                    "intensity",
+                    "text",
+                    "tags",
+                    "requires_players",
+                    "requires_props"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "phase": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "table"
+                  },
+                  {
+                    "type": "string",
+                    "const": "card"
+                  },
+                  {
+                    "type": "string",
+                    "const": "results"
+                  }
+                ]
+              },
+              "round": {
+                "type": "number"
+              },
+              "totalRounds": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "turnsInRound": {
+                "type": "number"
+              },
+              "spotlightUserId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "recentPlayerIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "spinSeq": {
+                "type": "number"
+              },
+              "usedCardIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "turn": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "playerId": {
+                        "type": "string"
+                      },
+                      "chosenType": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "truth"
+                          },
+                          {
+                            "type": "string",
+                            "const": "dare"
+                          },
+                          {
+                            "type": "string",
+                            "const": "mystery"
+                          }
+                        ]
+                      },
+                      "revealedType": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "truth"
+                          },
+                          {
+                            "type": "string",
+                            "const": "dare"
+                          }
+                        ]
+                      },
+                      "isMystery": {
+                        "type": "boolean"
+                      },
+                      "card": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "mode": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "const": "normal"
+                              },
+                              {
+                                "type": "string",
+                                "const": "flirty"
+                              },
+                              {
+                                "type": "string",
+                                "const": "dark"
+                              }
+                            ]
+                          },
+                          "type": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "const": "truth"
+                              },
+                              {
+                                "type": "string",
+                                "const": "dare"
+                              }
+                            ]
+                          },
+                          "intensity": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "const": "mild"
+                              },
+                              {
+                                "type": "string",
+                                "const": "medium"
+                              },
+                              {
+                                "type": "string",
+                                "const": "spicy"
+                              }
+                            ]
+                          },
+                          "text": {
+                            "type": "string"
+                          },
+                          "tags": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "requires_players": {
+                            "type": "number"
+                          },
+                          "requires_props": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "mode",
+                          "type",
+                          "intensity",
+                          "text",
+                          "tags",
+                          "requires_players",
+                          "requires_props"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "resolvedText": {
+                        "type": "string"
+                      },
+                      "doubleDareChallengerId": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "doubleDareTwist": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "lieDetectorStep": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "idle"
+                          },
+                          {
+                            "type": "string",
+                            "const": "guessing"
+                          },
+                          {
+                            "type": "string",
+                            "const": "revealed"
+                          }
+                        ]
+                      },
+                      "lieGuesses": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "const": "truth"
+                            },
+                            {
+                              "type": "string",
+                              "const": "lie"
+                            }
+                          ]
+                        }
+                      },
+                      "groupVotes": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {
+                          "type": "string"
+                        }
+                      },
+                      "groupVoteWinnerId": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "playerId",
+                      "chosenType",
+                      "revealedType",
+                      "isMystery",
+                      "card",
+                      "resolvedText",
+                      "doubleDareChallengerId",
+                      "doubleDareTwist",
+                      "lieDetectorStep",
+                      "lieGuesses",
+                      "groupVotes",
+                      "groupVoteWinnerId"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "scores": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "number"
+                }
+              },
+              "streaks": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "number"
+                }
+              },
+              "truthsDone": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "number"
+                }
+              },
+              "daresDone": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "number"
+                }
+              },
+              "skips": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "number"
+                }
+              },
+              "doubleDaresLeft": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "number"
+                }
+              },
+              "lieGuessesCorrect": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "number"
+                }
+              },
+              "crowdVotes": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "number"
+                }
+              },
+              "bestMomentText": {
+                "type": "string"
+              },
+              "funniestPlayerId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "finished": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "v",
+              "hostUserId",
+              "partnerUserId",
+              "mode",
+              "intensity",
+              "ageConfirmed",
+              "enabledPacks",
+              "customCards",
+              "phase",
+              "round",
+              "totalRounds",
+              "turnsInRound",
+              "spotlightUserId",
+              "recentPlayerIds",
+              "spinSeq",
+              "usedCardIds",
+              "turn",
+              "scores",
+              "streaks",
+              "truthsDone",
+              "daresDone",
+              "skips",
+              "doubleDaresLeft",
+              "lieGuessesCorrect",
+              "crowdVotes",
+              "bestMomentText",
+              "funniestPlayerId",
+              "finished"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "gameId",
+          "myUserId",
+          "myName",
+          "partnerUserId",
+          "partnerName",
+          "updatedAt",
+          "state"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "heartbeat",
+      "method": "POST",
+      "path": "/api/public/profile",
+      "file": "src/routes/api/public/profile.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "joinBunker",
+      "method": "POST",
+      "path": "/api/public/join",
+      "file": "src/routes/api/public/join.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 12
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listGames",
+      "method": "GET",
+      "path": "/api/public/games",
+      "file": "src/routes/api/public/games.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "games": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "myTurn": {
+                  "type": "boolean"
+                },
+                "won": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "status",
+                "myTurn",
+                "won",
+                "updatedAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "wins": {
+            "type": "number"
+          },
+          "losses": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "games",
+          "wins",
+          "losses"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listMessages",
+      "method": "GET",
+      "path": "/api/public/messages",
+      "file": "src/routes/api/public/messages.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "before": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "text",
+                    "photo",
+                    "knock"
+                  ]
+                },
+                "body": {
+                  "type": "string"
+                },
+                "photoUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "mine": {
+                  "type": "boolean"
+                },
+                "lovedByMe": {
+                  "type": "boolean"
+                },
+                "lovedByThem": {
+                  "type": "boolean"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "body",
+                "photoUrl",
+                "mine",
+                "lovedByMe",
+                "lovedByThem",
+                "createdAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "partnerReadAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "messages",
+          "hasMore",
+          "partnerReadAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "markRead",
+      "method": "POST",
+      "path": "/api/public/read",
+      "file": "src/routes/api/public/read.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "playGame",
+      "method": "POST",
+      "path": "/api/public/game",
+      "file": "src/routes/api/public/game.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "action": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "shuffle"
+              },
+              {
+                "type": "string",
+                "const": "ready"
+              },
+              {
+                "type": "string",
+                "const": "fire"
+              }
+            ]
+          },
+          "cell": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 63
+          }
+        },
+        "required": [
+          "id",
+          "action"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "myTurn": {
+            "type": "boolean"
+          },
+          "won": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "me": {
+            "type": "object",
+            "properties": {
+              "ready": {
+                "type": "boolean"
+              },
+              "ships": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "incoming": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "ready",
+              "ships",
+              "incoming"
+            ],
+            "additionalProperties": false
+          },
+          "them": {
+            "type": "object",
+            "properties": {
+              "ready": {
+                "type": "boolean"
+              },
+              "shots": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "cell": {
+                      "type": "number"
+                    },
+                    "hit": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "cell",
+                    "hit"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "sunk": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "remaining": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "ready",
+              "shots",
+              "sunk",
+              "remaining"
+            ],
+            "additionalProperties": false
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "myTurn",
+          "won",
+          "me",
+          "them",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "recordArcadeMatch",
+      "method": "POST",
+      "path": "/api/public/arcade",
+      "file": "src/routes/api/public/arcade.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "game": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "pool"
+              },
+              {
+                "type": "string",
+                "const": "carrom"
+              },
+              {
+                "type": "string",
+                "const": "uno"
+              }
+            ]
+          },
+          "won": {
+            "type": "boolean"
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          }
+        },
+        "required": [
+          "game",
+          "won",
+          "score"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "pool": {
+            "type": "object",
+            "properties": {
+              "wins": {
+                "type": "number"
+              },
+              "losses": {
+                "type": "number"
+              },
+              "bestScore": {
+                "type": "number"
+              },
+              "matches": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "wins",
+              "losses",
+              "bestScore",
+              "matches"
+            ],
+            "additionalProperties": false
+          },
+          "carrom": {
+            "type": "object",
+            "properties": {
+              "wins": {
+                "type": "number"
+              },
+              "losses": {
+                "type": "number"
+              },
+              "bestScore": {
+                "type": "number"
+              },
+              "matches": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "wins",
+              "losses",
+              "bestScore",
+              "matches"
+            ],
+            "additionalProperties": false
+          },
+          "uno": {
+            "type": "object",
+            "properties": {
+              "wins": {
+                "type": "number"
+              },
+              "losses": {
+                "type": "number"
+              },
+              "bestScore": {
+                "type": "number"
+              },
+              "matches": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "wins",
+              "losses",
+              "bestScore",
+              "matches"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "pool",
+          "carrom",
+          "uno"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "searchSongs",
+      "method": "GET",
+      "path": "/api/public/music-search",
+      "file": "src/routes/api/public/music-search.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "spotify",
+              "youtube"
+            ]
+          }
+        },
+        "required": [
+          "q"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "provider": {
+                  "type": "string",
+                  "enum": [
+                    "youtube",
+                    "spotify"
+                  ]
+                },
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "artist": {
+                  "type": "string"
+                },
+                "duration": {
+                  "type": "string"
+                },
+                "thumbnail": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "provider",
+                "id",
+                "title",
+                "artist",
+                "duration",
+                "thumbnail"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "sendMessage",
+      "method": "POST",
+      "path": "/api/public/messages",
+      "file": "src/routes/api/public/messages.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "knock"
+            ]
+          },
+          "photoPath": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "photo",
+              "knock"
+            ]
+          },
+          "body": {
+            "type": "string"
+          },
+          "photoUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mine": {
+            "type": "boolean"
+          },
+          "lovedByMe": {
+            "type": "boolean"
+          },
+          "lovedByThem": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "body",
+          "photoUrl",
+          "mine",
+          "lovedByMe",
+          "lovedByThem",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "sendTyping",
+      "method": "POST",
+      "path": "/api/public/typing",
+      "file": "src/routes/api/public/typing.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "setMusic",
+      "method": "PUT",
+      "path": "/api/public/music",
+      "file": "src/routes/api/public/music.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "trackId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "isPlaying": {
+            "type": "boolean"
+          },
+          "positionMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3600000
+          },
+          "ambient": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "maxLength": 20
+            },
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "trackId": {
+            "type": "string"
+          },
+          "isPlaying": {
+            "type": "boolean"
+          },
+          "positionMs": {
+            "type": "number"
+          },
+          "ambient": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "updatedByMe": {
+            "type": "boolean"
+          },
+          "serverNow": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          }
+        },
+        "required": [
+          "trackId",
+          "isPlaying",
+          "positionMs",
+          "ambient",
+          "updatedAt",
+          "updatedByMe",
+          "serverNow"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "startPhoto",
+      "method": "POST",
+      "path": "/api/public/photo",
+      "file": "src/routes/api/public/photo.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "contentType": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp",
+              "image/heic"
+            ]
+          }
+        },
+        "required": [
+          "contentType"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "token"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "toggleHeart",
+      "method": "POST",
+      "path": "/api/public/heart",
+      "file": "src/routes/api/public/heart.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "messageId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "loved": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "loved"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "toggleWish",
+      "method": "PATCH",
+      "path": "/api/public/diary",
+      "file": "src/routes/api/public/diary.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "done": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "done"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "updateBunker",
+      "method": "PATCH",
+      "path": "/api/public/bunker",
+      "file": "src/routes/api/public/bunker.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "decor": {
+            "maxItems": 24,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "kind": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "x": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "x",
+                "y"
+              ]
+            }
+          },
+          "pinnedNote": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 280
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "updateProfile",
+      "method": "PATCH",
+      "path": "/api/public/profile",
+      "file": "src/routes/api/public/profile.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 30
+          },
+          "color": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "displayName",
+          "color"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "sources": {
+    "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
+    "src/routes/api/public/arcade.ts": "sha256:86606b7fe2f5ca3af38f44a4842341f1716ea641f81e78ff448541d5985f3e2f",
+    "src/routes/api/public/bunker.ts": "sha256:b4b41e56906a4d3910c024d35a2521049ace2f5e3f6229e14e517250270898dc",
+    "src/routes/api/public/diary.ts": "sha256:48d57ea111ca8d931793e9cf1baf64908372fdc05002adf10723b2cee6e75331",
+    "src/routes/api/public/game.ts": "sha256:34e10e97588aea039ac1ddccbab8eb4626b882e942f0a8535461d57f3b60f780",
+    "src/routes/api/public/games.ts": "sha256:4f72e286ed822b0b70f631ba077f8e97d83d64e9d44d7a3627ef7217d3c38ed3",
+    "src/routes/api/public/heart.ts": "sha256:6f665e1239070d750a81a73e39e69668595e57edf5842e1b8aba1eb588d32bdd",
+    "src/routes/api/public/home.ts": "sha256:a3486cd0a442a908be890289a2d089db51f4c53f81678619cf77246a685a0e4a",
+    "src/routes/api/public/join.ts": "sha256:c8f22fabcd356101927494b526a0c5cadda2cd309bc9a3800e0cea3afefe9a79",
+    "src/routes/api/public/messages.ts": "sha256:e4c9a98662ed51519eac6592943d3280a5a912aa6ea803201fecdb4fc3a42a7e",
+    "src/routes/api/public/music-search.ts": "sha256:a10a0b8ec4f0a1c052b7206246316fbe27085597cc22a0e98c3b00d93cf85428",
+    "src/routes/api/public/music.ts": "sha256:864ef7435d7ecbb2175d871e2117534980e8920953bb422974971c3b5ac8dfb6",
+    "src/routes/api/public/photo.ts": "sha256:fa0442e29a44372bf424248f571d8a9022dcce4c4a58cb8e9d6efa13cc61f4c0",
+    "src/routes/api/public/profile.ts": "sha256:7c1ada67c950ee1366d0f622ff4545caa30f216b0fba6a241b3fc77292b0e030",
+    "src/routes/api/public/read.ts": "sha256:42a7ccf78c19838802a66bc13aee8bc71cf3d64068e5f1672be059e60b14f80f",
+    "src/routes/api/public/truth-dare.ts": "sha256:27481787696326b4727285bfa5300a93fe4a1630afe511f2d29d15c444dffbcd",
+    "src/routes/api/public/typing.ts": "sha256:692a9d787ee675db1b67dd32fe335f5afbf59b02f6168fe311acd802ecf5496d",
+    "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
+  }
+}
