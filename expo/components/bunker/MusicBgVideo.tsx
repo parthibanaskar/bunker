@@ -27,6 +27,7 @@ export function MusicBgVideo() {
         player={player}
         nativeControls={false}
         contentFit="cover"
+        surfaceType="textureView"
         style={{ width: "100%", height: "100%", opacity: 0.5 }}
       />
       <View
