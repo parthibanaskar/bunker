@@ -11,7 +11,7 @@ import { Icon } from "@/components/bunker/Icon";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { useBunker } from "@/lib/bunker";
-import { playEntranceMusic } from "@/lib/entrance-music";
+import { playEntranceMusic, stopEntranceMusic } from "@/lib/entrance-music";
 import { tick } from "@/lib/haptics";
 import { signOut } from "@/lib/supabase-auth";
 import { palette } from "@/lib/theme";
@@ -57,8 +57,9 @@ export function Gate({ children }: { children: ReactNode }) {
     return (
       <EntranceTransition
         bunkerName={bunkerTitle}
-        durationMs={2400}
+        durationMs={8000}
         onFinish={() => {
+          stopEntranceMusic();
           setTransitioning(false);
           enterBunker();
         }}
@@ -259,7 +260,7 @@ export function Gate({ children }: { children: ReactNode }) {
             <Pressable
               accessibilityRole="button"
               onPress={() => {
-                playEntranceMusic(3_500);
+                playEntranceMusic(8_000);
                 setTransitioning(true);
               }}
               className="mt-8 rounded-full px-11 py-3.5 active:scale-[0.98] active:opacity-80"

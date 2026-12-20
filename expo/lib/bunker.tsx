@@ -11,6 +11,28 @@ import { tick } from "./haptics";
 import { useSession } from "./supabase-auth";
 
 const LAST_ROOM_KEY = "bunker:selected_room_id";
+const GATE_STATE_KEY = "bunker:gate_state:v1";
+const LONG_AWAY_MS = 15 * 60 * 1000;
+
+type StoredGateState = {
+  userId: string;
+  lastActiveAt: number;
+};
+
+function parseGateState(raw: string | null): StoredGateState | null {
+  if (!raw) return null;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== "object" || parsed === null) return null;
+    const rec = Object.fromEntries(Object.entries(parsed));
+    if (typeof rec["userId"] === "string" && typeof rec["lastActiveAt"] === "number") {
+      return { userId: rec["userId"], lastActiveAt: rec["lastActiveAt"] };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
 
 export type Home = GetHomeOutput;
 export type DoorbellEvent =
@@ -75,6 +97,14 @@ export function BunkerProvider({ children }: { children: ReactNode }) {
   const hugTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hugChannelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
   const listeners = useRef(new Set<Listener>());
+  const backgroundedAtRef = useRef<number | null>(null);
+  const enteredRef = useRef(entered);
+  enteredRef.current = entered;
+
+  const saveGateTimestamp = useCallback((uid: string) => {
+    const payload: StoredGateState = { userId: uid, lastActiveAt: Date.now() };
+    void AsyncStorage.setItem(GATE_STATE_KEY, JSON.stringify(payload)).catch(() => {});
+  }, []);
 
   const triggerHug = useCallback((variant: number) => {
     setHugVariant(((variant % 3) + 3) % 3);
@@ -88,8 +118,16 @@ export function BunkerProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(async () => {
     try {
-      const savedId = await AsyncStorage.getItem(LAST_ROOM_KEY).catch(() => null);
+      const [savedId, rawGate] = await Promise.all([
+        AsyncStorage.getItem(LAST_ROOM_KEY).catch(() => null),
+        AsyncStorage.getItem(GATE_STATE_KEY).catch(() => null),
+      ]);
       if (savedId) setActiveBunkerId(savedId);
+      const gate = parseGateState(rawGate);
+      if (userId && gate && gate.userId === userId && Date.now() - gate.lastActiveAt < LONG_AWAY_MS) {
+        setRoomPicked(true);
+        setEntered(true);
+      }
       const next = await getHome();
       if (next.bunker?.id) setActiveBunkerId(next.bunker.id);
       setClockOffsetMs(new Date(next.serverNow).getTime() - Date.now());
@@ -100,7 +138,7 @@ export function BunkerProvider({ children }: { children: ReactNode }) {
     } finally {
       setHomeLoading(false);
     }
-  }, []);
+  }, [userId]);
 
   useEffect(() => {
     if (sessionLoading) return;
@@ -110,6 +148,7 @@ export function BunkerProvider({ children }: { children: ReactNode }) {
       setHomeLoading(false);
       setEntered(false);
       setRoomPicked(false);
+      void AsyncStorage.removeItem(GATE_STATE_KEY).catch(() => {});
       return;
     }
     setHomeLoading(true);
@@ -127,7 +166,21 @@ export function BunkerProvider({ children }: { children: ReactNode }) {
     heartbeat().catch(() => {});
     const timer = setInterval(beat, 25_000);
     const sub = AppState.addEventListener("change", (state) => {
+      if (state === "background" || state === "inactive") {
+        backgroundedAtRef.current = Date.now();
+        if (enteredRef.current) saveGateTimestamp(userId);
+        return;
+      }
       if (state !== "active") return;
+      const awaySince = backgroundedAtRef.current;
+      backgroundedAtRef.current = null;
+      if (enteredRef.current && awaySince !== null && Date.now() - awaySince >= LONG_AWAY_MS) {
+        setEntered(false);
+        setRoomPicked(false);
+        void AsyncStorage.removeItem(GATE_STATE_KEY).catch(() => {});
+      } else if (enteredRef.current) {
+        saveGateTimestamp(userId);
+      }
       beat();
       listeners.current.forEach((l) => l("resync"));
     });
@@ -135,7 +188,7 @@ export function BunkerProvider({ children }: { children: ReactNode }) {
       clearInterval(timer);
       sub.remove();
     };
-  }, [userId, refresh]);
+  }, [userId, refresh, saveGateTimestamp]);
 
   // The doorbell: the server rings this private topic whenever something in the bunker changes. It carries no data.
   useEffect(() => {
@@ -197,7 +250,10 @@ export function BunkerProvider({ children }: { children: ReactNode }) {
     }
   }, [triggerHug, userId]);
 
-  const enterBunker = useCallback(() => setEntered(true), []);
+  const enterBunker = useCallback(() => {
+    setEntered(true);
+    if (userId) saveGateTimestamp(userId);
+  }, [saveGateTimestamp, userId]);
   const selectRoom = useCallback(
     async (nextBunkerId: string) => {
       setActiveBunkerId(nextBunkerId);
@@ -210,6 +266,7 @@ export function BunkerProvider({ children }: { children: ReactNode }) {
   const leaveRoom = useCallback(() => {
     setEntered(false);
     setRoomPicked(false);
+    void AsyncStorage.removeItem(GATE_STATE_KEY).catch(() => {});
   }, []);
   const setHome = useCallback((update: (home: Home) => Home) => setHomeState((h) => (h ? update(h) : h)), []);
   const listen = useCallback((listener: Listener) => {

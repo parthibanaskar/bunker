@@ -23,7 +23,7 @@ type EntranceTransitionProps = {
 };
 
 /** Smooth starry-night entrance transition that safely completes without blacking out. */
-export function EntranceTransition({ bunkerName, durationMs = 2400, onFinish }: EntranceTransitionProps) {
+export function EntranceTransition({ bunkerName, durationMs = 8000, onFinish }: EntranceTransitionProps) {
   const onFinishRef = useRef(onFinish);
   onFinishRef.current = onFinish;
 
@@ -32,9 +32,9 @@ export function EntranceTransition({ bunkerName, durationMs = 2400, onFinish }: 
   const textTranslateY = useSharedValue(10);
 
   useEffect(() => {
-    bgScale.value = withTiming(1.08, { duration: durationMs, easing: Easing.out(Easing.quad) });
-    textOpacity.value = withDelay(120, withTiming(1, { duration: 750, easing: Easing.out(Easing.cubic) }));
-    textTranslateY.value = withDelay(120, withTiming(0, { duration: 800, easing: Easing.out(Easing.cubic) }));
+    bgScale.value = withTiming(1.22, { duration: durationMs, easing: Easing.inOut(Easing.cubic) });
+    textOpacity.value = withDelay(150, withTiming(1, { duration: 900, easing: Easing.out(Easing.cubic) }));
+    textTranslateY.value = withDelay(150, withTiming(0, { duration: 950, easing: Easing.out(Easing.cubic) }));
 
     const timer = setTimeout(() => {
       onFinishRef.current();
