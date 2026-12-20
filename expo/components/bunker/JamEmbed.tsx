@@ -4,6 +4,7 @@ import { WebView, type WebViewMessageEvent } from "react-native-webview";
 
 import { Text } from "@/components/ui/Text";
 import { liveJamSeconds, type JamState } from "@/lib/jam";
+import { getSpotifyToken } from "@/lib/spotify-auth";
 
 export type JamEmbedProps = {
   jam: JamState;
@@ -77,6 +78,7 @@ function buildYoutubeHtml(videoId: string, startSec: number, autoplay: boolean):
 export function JamEmbed({
   jam,
   clockOffsetMs,
+  spotifyConnected = false,
   onPlaybackChange,
   onTogglePlay,
   onEnded,
@@ -91,20 +93,65 @@ export function JamEmbed({
   const webRef = useRef<WebView<object> | null>(null);
   const startSec = useMemo(() => liveJamSeconds(jam, clockOffsetMs), [jam.id, jam.provider]);
   const lastSyncedPosRef = useRef<number>(jam.positionMs);
+  const prevTrackRef = useRef<string>(`${jam.provider}:${jam.id}`);
+  const prevPlayingRef = useRef<boolean>(jam.isPlaying);
 
   useEffect(() => {
-    if (jam.provider !== "youtube" || !webRef.current) return;
-    const cmd = jam.isPlaying ? "player && player.playVideo && player.playVideo();" : "player && player.pauseVideo && player.pauseVideo();";
-    webRef.current.injectJavaScript(`${cmd} true;`);
-  }, [jam.isPlaying, jam.provider]);
+    const trackKey = `${jam.provider}:${jam.id}`;
+    if (trackKey !== prevTrackRef.current) {
+      prevTrackRef.current = trackKey;
+      prevPlayingRef.current = jam.isPlaying;
+      lastSyncedPosRef.current = jam.positionMs;
+      return;
+    }
 
-  useEffect(() => {
-    if (jam.provider !== "youtube" || !webRef.current) return;
-    if (Math.abs(jam.positionMs - lastSyncedPosRef.current) < 1500) return;
-    lastSyncedPosRef.current = jam.positionMs;
-    const sec = Math.max(0, Math.floor(liveJamSeconds(jam, clockOffsetMs)));
-    webRef.current.injectJavaScript(`player && player.seekTo && player.seekTo(${sec}, true); true;`);
+    if (jam.provider === "youtube" && webRef.current) {
+      if (jam.isPlaying !== prevPlayingRef.current) {
+        prevPlayingRef.current = jam.isPlaying;
+        lastSyncedPosRef.current = jam.positionMs;
+        const cmd = jam.isPlaying
+          ? "player && player.playVideo && player.playVideo();"
+          : "player && player.pauseVideo && player.pauseVideo();";
+        webRef.current.injectJavaScript(`${cmd} true;`);
+        return;
+      }
+
+      if (Math.abs(jam.positionMs - lastSyncedPosRef.current) >= 1500) {
+        lastSyncedPosRef.current = jam.positionMs;
+        const sec = Math.max(0, Math.floor(liveJamSeconds(jam, clockOffsetMs)));
+        webRef.current.injectJavaScript(`player && player.seekTo && player.seekTo(${sec}, true); true;`);
+      }
+    }
   }, [clockOffsetMs, jam]);
+
+  // Sync Spotify Premium playback via Spotify Connect Web API when a Spotify app device is active.
+  useEffect(() => {
+    if (jam.provider !== "spotify" || !spotifyConnected) return;
+    let cancelled = false;
+    void getSpotifyToken().then(async (token) => {
+      if (!token || cancelled) return;
+      const endpoint = jam.isPlaying
+        ? "https://api.spotify.com/v1/me/player/play"
+        : "https://api.spotify.com/v1/me/player/pause";
+      const body = jam.isPlaying
+        ? JSON.stringify({
+            uris: [`spotify:${jam.kind}:${jam.id}`],
+            position_ms: Math.max(0, Math.round(liveJamSeconds(jam, clockOffsetMs) * 1000)),
+          })
+        : undefined;
+      await fetch(endpoint, {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          ...(body ? { "Content-Type": "application/json" } : {}),
+        },
+        ...(body ? { body } : {}),
+      }).catch(() => {});
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [clockOffsetMs, jam.id, jam.isPlaying, jam.kind, jam.provider, spotifyConnected]);
 
   const handleMessage = (event: WebViewMessageEvent) => {
     try {
@@ -217,7 +264,7 @@ export function JamEmbed({
         style={{ height: 156, backgroundColor: "#0b0d24", borderWidth: 1, borderColor: "rgba(52, 211, 153, 0.32)" }}
       >
         <WebView
-          key={`sp-${jam.kind}-${jam.id}-${jam.isPlaying ? "play" : "pause"}`}
+          key={`sp-${jam.kind}-${jam.id}`}
           source={{ uri: embedUri }}
           originWhitelist={["*"]}
           javaScriptEnabled
