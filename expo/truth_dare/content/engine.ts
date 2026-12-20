@@ -72,26 +72,27 @@ function parseCardList(raw: unknown): PromptCard[] {
     if (typeof item !== "object" || item === null) continue;
     const rec: Record<string, unknown> = Object.assign({}, item);
     if (
-      typeof rec.id !== "string" ||
-      !isMode(rec.mode) ||
-      !isCardType(rec.type) ||
-      !isIntensity(rec.intensity) ||
-      typeof rec.text !== "string"
+      typeof rec["id"] !== "string" ||
+      !isMode(rec["mode"]) ||
+      !isCardType(rec["type"]) ||
+      !isIntensity(rec["intensity"]) ||
+      typeof rec["text"] !== "string"
     ) {
       continue;
     }
-    const tags = Array.isArray(rec.tags)
-      ? rec.tags.filter((t): t is string => typeof t === "string")
+    const rawTags = rec["tags"];
+    const tags = Array.isArray(rawTags)
+      ? rawTags.filter((t): t is string => typeof t === "string")
       : ["core"];
     out.push({
-      id: rec.id,
-      mode: rec.mode,
-      type: rec.type,
-      intensity: rec.intensity,
-      text: rec.text,
+      id: rec["id"],
+      mode: rec["mode"],
+      type: rec["type"],
+      intensity: rec["intensity"],
+      text: rec["text"],
       tags,
-      requires_players: typeof rec.requires_players === "number" ? rec.requires_players : 2,
-      requires_props: rec.requires_props === true,
+      requires_players: typeof rec["requires_players"] === "number" ? rec["requires_players"] : 2,
+      requires_props: rec["requires_props"] === true,
     });
   }
   return out;

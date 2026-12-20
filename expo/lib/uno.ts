@@ -282,7 +282,7 @@ export const UnoRules = {
       name,
       avatar,
       isBot,
-      difficulty,
+      ...(difficulty ? { difficulty } : {}),
     }));
     return UnoRules.createMatch(configs, {
       targetScore: state.targetScore,
@@ -459,7 +459,7 @@ export const UnoRules = {
         id: seq,
         kind: eventKind,
         actorIndex: playerIndex,
-        targetIndex,
+        ...(targetIndex !== undefined ? { targetIndex } : {}),
         chosenColor: nextColor,
         card,
         text: note,
@@ -501,7 +501,7 @@ export const UnoRules = {
         id: seq,
         kind: res.reshuffled ? "shuffle" : "draw",
         actorIndex: playerIndex,
-        card: drawnCard,
+        ...(drawnCard ? { card: drawnCard } : {}),
         text: playable
           ? `${actor.name} drew a playable card!`
           : `${actor.name} drew 1 card.`,
@@ -617,7 +617,7 @@ export const UnoRules = {
         return {
           type: "play",
           cardId: card.id,
-          color: card.color === "wild" ? bestColor : undefined,
+          ...(card.color === "wild" ? { color: bestColor } : {}),
           shouldCallLast: bot.hand.length === 2,
         };
       }
@@ -650,7 +650,7 @@ export const UnoRules = {
     return {
       type: "play",
       cardId: chosen.id,
-      color: chosen.color === "wild" ? bestColor : undefined,
+      ...(chosen.color === "wild" ? { color: bestColor } : {}),
       shouldCallLast,
     };
   },
