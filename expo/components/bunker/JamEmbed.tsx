@@ -139,14 +139,37 @@ export function JamEmbed({
             position_ms: Math.max(0, Math.round(liveJamSeconds(jam, clockOffsetMs) * 1000)),
           })
         : undefined;
-      await fetch(endpoint, {
+      const res = await fetch(endpoint, {
         method: "PUT",
         headers: {
           Authorization: `Bearer ${token}`,
           ...(body ? { "Content-Type": "application/json" } : {}),
         },
         ...(body ? { body } : {}),
-      }).catch(() => {});
+      }).catch(() => null);
+
+      // If no default active device, find the user's phone/active Spotify device and target it explicitly.
+      if (res && res.status === 404 && jam.isPlaying && !cancelled) {
+        const devRes = await fetch("https://api.spotify.com/v1/me/player/devices", {
+          headers: { Authorization: `Bearer ${token}` },
+        }).catch(() => null);
+        const devJson: unknown = devRes && devRes.ok ? await devRes.json().catch(() => null) : null;
+        const devs =
+          typeof devJson === "object" && devJson !== null ? Reflect.get(devJson, "devices") : null;
+        const firstDev = Array.isArray(devs) && devs.length > 0 ? devs[0] : null;
+        const devId =
+          typeof firstDev === "object" && firstDev !== null ? Reflect.get(firstDev, "id") : null;
+        if (typeof devId === "string" && devId) {
+          await fetch(`${endpoint}?device_id=${encodeURIComponent(devId)}`, {
+            method: "PUT",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+            body,
+          }).catch(() => {});
+        }
+      }
     });
     return () => {
       cancelled = true;

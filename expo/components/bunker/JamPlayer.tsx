@@ -8,7 +8,7 @@ import { JamEmbed } from "@/components/bunker/JamEmbed";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { supabase } from "@/integrations/supabase/client";
-import { audio } from "@/lib/audio";
+import { useJamSession } from "@/lib/jam-session";
 import { ApiError } from "@/lib/api-client";
 import { searchSongs, type SearchSongsOutput } from "@/lib/api.gen";
 import { useBunker } from "@/lib/bunker";
@@ -177,7 +177,6 @@ type SearchSongResult = SearchSongsOutput["results"][number];
 
 const PLAYLISTS_KEY = "bunker.jam.playlists.v1";
 const HISTORY_KEY = "bunker.jam.history.v1";
-const SESSION_KEY = "bunker.jam.session.v1";
 
 function makeUid(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -201,16 +200,25 @@ export function JamPlayer() {
   const [results, setResults] = useState<SearchSongResult[]>([]);
   const [error, setError] = useState<string | null>(null);
 
-  const [jam, setJam] = useState<JamState | null>(null);
-  const [queue, setQueue] = useState<JamTrack[]>([]);
+  const {
+    jam,
+    setJam,
+    queue,
+    setQueue,
+    inSession,
+    partnerInSession,
+    setPartnerInSession,
+    spotifyConnected,
+    setSpotifyConnected,
+    startSession,
+    endSession,
+    registerHandlers,
+  } = useJamSession();
   const [history, setHistory] = useState<JamTrack[]>([]);
   const [recommendations, setRecommendations] = useState<SearchSongResult[]>([]);
   const [playlists, setPlaylists] = useState<JamPlaylist[]>([]);
   const [activePlaylistId, setActivePlaylistId] = useState<string | null>(null);
   const [playlistName, setPlaylistName] = useState("");
-  const [spotifyConnected, setSpotifyConnected] = useState(false);
-  const [inSession, setInSession] = useState(false);
-  const [partnerInSession, setPartnerInSession] = useState(false);
 
   const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
   const stateRef = useRef<{ jam: JamState | null; queue: JamTrack[]; playlists: JamPlaylist[] }>({
@@ -246,18 +254,6 @@ export function JamPlayer() {
     void handleSpotifyCallback().then(() =>
       getSpotifyToken().then((t) => setSpotifyConnected(Boolean(t))),
     );
-    AsyncStorage.getItem(SESSION_KEY)
-      .then((raw) => {
-        if (raw === "1") {
-          setInSession(true);
-          void audio?.setAudioModeAsync({
-            playsInSilentMode: true,
-            shouldPlayInBackground: true,
-            interruptionMode: "mixWithOthers",
-          }).catch(() => {});
-        }
-      })
-      .catch(() => {});
   }, []);
 
   const persistPlaylists = (next: JamPlaylist[]) => {
@@ -744,6 +740,18 @@ export function JamPlayer() {
     });
   };
 
+  useEffect(() => {
+    registerHandlers({
+      onTogglePlay: togglePlay,
+      onEnded: handleTrackEnded,
+      onNext: playNextInQueue,
+      onPlaybackChange: handlePlaybackChange,
+      onEmbedError: () => {
+        void handleEmbedError();
+      },
+    });
+  });
+
   const createOrSavePlaylist = () => {
     const name = playlistName.trim();
     if (!name) return;
@@ -1091,86 +1099,104 @@ export function JamPlayer() {
   return (
     <View className="px-margin pt-pause">
       {/* Header */}
-      <View className="flex-row flex-wrap items-center justify-between gap-2 pb-2">
+      <View className="flex-row items-center justify-between gap-2 pb-2">
         <Display medium className="text-[22px] leading-[28px]">
           Music Player
         </Display>
-        <View className="flex-row flex-wrap items-center gap-2">
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => {
-              tick();
-              const next = !inSession;
-              setInSession(next);
-              void AsyncStorage.setItem(SESSION_KEY, next ? "1" : "0").catch(() => {});
-              if (next) {
-                void audio?.setAudioModeAsync({
-                  playsInSilentMode: true,
-                  shouldPlayInBackground: true,
-                  interruptionMode: "mixWithOthers",
-                }).catch(() => {});
-                if (channelRef.current && userId) {
-                  void channelRef.current.send({ type: "broadcast", event: "jam_request", payload: { fromId: userId } });
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => {
+            tick();
+            if (spotifyConnected) {
+              disconnectSpotify();
+              setSpotifyConnected(false);
+              setError(null);
+            } else if (isSpotifyConfigured()) {
+              setError(null);
+              void startSpotifyLogin().then((res) => {
+                if (!res.ok) {
+                  setError(res.error);
+                  return;
                 }
-              }
-              if (channelRef.current && userId) {
-                void channelRef.current.send({
-                  type: "broadcast",
-                  event: "session_state",
-                  payload: { fromId: userId, active: next },
-                });
-              }
-            }}
-            className="rounded-full px-3 py-1.5 active:opacity-80"
-            style={{
-              backgroundColor: inSession ? "rgba(139, 92, 246, 0.28)" : "rgba(15, 16, 40, 0.78)",
-              borderWidth: 1,
-              borderColor: inSession ? "#a78bfa" : "rgba(196, 181, 253, 0.35)",
-            }}
-          >
-            <Text className="text-[12px] font-medium text-foreground">
-              {inSession ? (partnerInSession ? "In Session (Both) ✓" : "In Session ✓") : "🎧 Join Session"}
-            </Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => {
-              tick();
-              if (spotifyConnected) {
-                disconnectSpotify();
-                setSpotifyConnected(false);
-                setError(null);
-              } else if (isSpotifyConfigured()) {
-                setError(null);
-                void startSpotifyLogin().then((res) => {
-                  if (!res.ok) {
-                    setError(res.error);
-                    return;
-                  }
-                  setSpotifyConnected(true);
-                  if (spotifyQuery.trim().length >= 2) {
-                    void runSearch("spotify");
-                  }
-                });
-              } else {
-                setError(
-                  `Add EXPO_PUBLIC_SPOTIFY_CLIENT_ID in expo/eas.json & ${getSpotifyRedirectUri()} in Spotify Dashboard.`,
-                );
-              }
-            }}
-            className="rounded-full px-3.5 py-1.5 active:opacity-80"
-            style={{
-              backgroundColor: spotifyConnected ? "rgba(16, 185, 129, 0.2)" : "rgba(15, 16, 40, 0.78)",
-              borderWidth: 1,
-              borderColor: spotifyConnected ? "rgba(52, 211, 153, 0.55)" : "rgba(196, 181, 253, 0.35)",
-            }}
-          >
-            <Text className="text-[12px] font-medium text-foreground">
-              {spotifyConnected ? "Spotify Connected ✓" : "Connect Spotify"}
-            </Text>
-          </Pressable>
-        </View>
+                setSpotifyConnected(true);
+                if (spotifyQuery.trim().length >= 2) {
+                  void runSearch("spotify");
+                }
+              });
+            } else {
+              setError(
+                `Add EXPO_PUBLIC_SPOTIFY_CLIENT_ID in expo/eas.json & ${getSpotifyRedirectUri()} in Spotify Dashboard.`,
+              );
+            }
+          }}
+          className="rounded-full px-3.5 py-1.5 active:opacity-80"
+          style={{
+            backgroundColor: spotifyConnected ? "rgba(16, 185, 129, 0.2)" : "rgba(15, 16, 40, 0.78)",
+            borderWidth: 1,
+            borderColor: spotifyConnected ? "rgba(52, 211, 153, 0.55)" : "rgba(196, 181, 253, 0.35)",
+          }}
+        >
+          <Text className="text-[12px] font-medium text-foreground">
+            {spotifyConnected ? "Spotify Connected ✓" : "Connect Spotify"}
+          </Text>
+        </Pressable>
       </View>
+
+      {/* Big Session Control Card */}
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => {
+          tick();
+          const broadcastSession = (active: boolean) => {
+            if (channelRef.current && userId) {
+              if (active) {
+                void channelRef.current.send({ type: "broadcast", event: "jam_request", payload: { fromId: userId } });
+              }
+              void channelRef.current.send({
+                type: "broadcast",
+                event: "session_state",
+                payload: { fromId: userId, active },
+              });
+            }
+          };
+          if (inSession) {
+            endSession(broadcastSession);
+          } else {
+            startSession(broadcastSession);
+          }
+        }}
+        className="mb-3 flex-row items-center justify-between gap-3 rounded-[18px] px-4 py-3.5 active:opacity-85"
+        style={{
+          backgroundColor: inSession ? "rgba(139, 92, 246, 0.26)" : "rgba(15, 16, 40, 0.84)",
+          borderWidth: 1.5,
+          borderColor: inSession ? "#a78bfa" : "rgba(196, 181, 253, 0.32)",
+        }}
+      >
+        <View className="flex-1 min-w-0">
+          <Text className="text-[15px] font-bold text-foreground">
+            {inSession
+              ? partnerInSession
+                ? "🎧 Session Live (Both Listening)"
+                : "🎧 Session Live"
+              : "🎧 Join Music Session"}
+          </Text>
+          <Text className="mt-0.5 text-[12px] text-foreground/75">
+            {inSession
+              ? "Music keeps playing on other pages & while minimized."
+              : "Tap to keep music playing across pages & in background."}
+          </Text>
+        </View>
+        <View
+          className="rounded-full px-4 py-2"
+          style={{
+            backgroundColor: inSession ? "#ef4444" : "#8b5cf6",
+          }}
+        >
+          <Text className="text-[12px] font-bold text-white">
+            {inSession ? "End Session" : "Join Session"}
+          </Text>
+        </View>
+      </Pressable>
       <Text
         className="pb-item text-[14px] text-foreground/90"
         style={{ textShadowColor: "rgba(0,0,0,0.85)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4 }}

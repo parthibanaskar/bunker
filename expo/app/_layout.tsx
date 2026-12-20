@@ -20,6 +20,7 @@ import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { BunkerProvider } from "../lib/bunker";
+import { JamSessionProvider } from "../lib/jam-session";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { MusicProvider } from "../lib/music";
 import { navigationThemes, palette, useAppColorScheme } from "../lib/theme";
@@ -93,21 +94,23 @@ export default function RootLayout() {
                 <StatusBar style="light" />
                 <BunkerProvider>
                   <MusicProvider>
-                    <ExpandHost>
-                      <ApiGate>
-                        <Stack
-                          screenOptions={{
-                            headerShown: false,
-                            ...platformStackOptions,
-                            contentStyle: { backgroundColor: palette.dark.background },
-                            headerTintColor: palette.dark.foreground,
-                            headerTitleStyle: { color: palette.dark.foreground },
-                            headerStyle: Platform.OS === "ios" ? undefined : { backgroundColor: palette.dark.background },
-                            headerShadowVisible: false,
-                          }}
-                        />
-                      </ApiGate>
-                    </ExpandHost>
+                    <JamSessionProvider>
+                      <ExpandHost>
+                        <ApiGate>
+                          <Stack
+                            screenOptions={{
+                              headerShown: false,
+                              ...platformStackOptions,
+                              contentStyle: { backgroundColor: palette.dark.background },
+                              headerTintColor: palette.dark.foreground,
+                              headerTitleStyle: { color: palette.dark.foreground },
+                              headerStyle: Platform.OS === "ios" ? undefined : { backgroundColor: palette.dark.background },
+                              headerShadowVisible: false,
+                            }}
+                          />
+                        </ApiGate>
+                      </ExpandHost>
+                    </JamSessionProvider>
                   </MusicProvider>
                 </BunkerProvider>
                 <ToastHost />
