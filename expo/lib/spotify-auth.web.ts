@@ -65,14 +65,16 @@ export function disconnectSpotify(): void {
   window.sessionStorage.removeItem(VERIFIER_KEY);
 }
 
+export type SpotifyLoginResult = { ok: true } | { ok: false; error: string };
+
 /** Redirect to Spotify OAuth PKCE authorization page. */
-export async function startSpotifyLogin(): Promise<void> {
+export async function startSpotifyLogin(): Promise<SpotifyLoginResult> {
   const id = clientId();
-  if (!id) return;
+  if (!id) return { ok: false, error: "Spotify Client ID is missing." };
   if (window.location.hostname !== "127.0.0.1") {
     const port = window.location.port ? `:${window.location.port}` : "";
     window.location.assign(`http://127.0.0.1${port}/music?start_spotify=1`);
-    return;
+    return { ok: true };
   }
   const random = new Uint8Array(48);
   window.crypto.getRandomValues(random);
@@ -89,6 +91,7 @@ export async function startSpotifyLogin(): Promise<void> {
     code_challenge: challenge,
   });
   window.location.assign(`https://accounts.spotify.com/authorize?${params.toString()}`);
+  return { ok: true };
 }
 
 /** Exchange the ?code=... callback parameter for Spotify access + refresh tokens. */

@@ -3,6 +3,8 @@ import * as Crypto from "expo-crypto";
 import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
 
+WebBrowser.maybeCompleteAuthSession();
+
 const STORAGE_KEY = "bunker.spotify.oauth.v1";
 
 const SCOPES = [
@@ -89,62 +91,90 @@ export function disconnectSpotify(): void {
   void AsyncStorage.removeItem(STORAGE_KEY);
 }
 
+export type SpotifyLoginResult = { ok: true } | { ok: false; error: string };
+
 /** Open Spotify OAuth PKCE in an in-app browser session and exchange the code for tokens. */
-export async function startSpotifyLogin(): Promise<void> {
+export async function startSpotifyLogin(): Promise<SpotifyLoginResult> {
   const id = clientId();
-  if (!id) return;
+  if (!id) return { ok: false, error: "Spotify Client ID is missing." };
 
-  const verifier = bytesToBase64Url(Crypto.getRandomBytes(48));
-  const challenge = toBase64Url(
-    await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, verifier, {
-      encoding: Crypto.CryptoEncoding.BASE64,
-    }),
-  );
-  const redirectUri = getSpotifyRedirectUri();
+  try {
+    const verifier = bytesToBase64Url(Crypto.getRandomBytes(48));
+    const challenge = toBase64Url(
+      await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, verifier, {
+        encoding: Crypto.CryptoEncoding.BASE64,
+      }),
+    );
+    const redirectUri = getSpotifyRedirectUri();
 
-  const params = new URLSearchParams({
-    response_type: "code",
-    client_id: id,
-    scope: SCOPES,
-    redirect_uri: redirectUri,
-    code_challenge_method: "S256",
-    code_challenge: challenge,
-  });
-
-  const result = await WebBrowser.openAuthSessionAsync(
-    `https://accounts.spotify.com/authorize?${params.toString()}`,
-    redirectUri,
-  );
-  if (result.type !== "success" || !result.url) return;
-
-  const returned = new URL(result.url);
-  const code = returned.searchParams.get("code");
-  if (!code) return;
-
-  const res = await fetch("https://accounts.spotify.com/api/token", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
+    const params = new URLSearchParams({
+      response_type: "code",
       client_id: id,
-      grant_type: "authorization_code",
-      code,
+      scope: SCOPES,
       redirect_uri: redirectUri,
-      code_verifier: verifier,
-    }).toString(),
-  });
-  if (!res.ok) return;
+      code_challenge_method: "S256",
+      code_challenge: challenge,
+    });
 
-  const rawJson: unknown = await res.json();
-  if (typeof rawJson !== "object" || rawJson === null) return;
-  const data = Object.fromEntries(Object.entries(rawJson));
-  if (typeof data["access_token"] !== "string" || typeof data["refresh_token"] !== "string") return;
-  const expiresIn = typeof data["expires_in"] === "number" ? data["expires_in"] : 3600;
+    const result = await WebBrowser.openAuthSessionAsync(
+      `https://accounts.spotify.com/authorize?${params.toString()}`,
+      redirectUri,
+    );
+    if (result.type !== "success" || !result.url) {
+      return {
+        ok: false,
+        error: `Spotify sign-in cancelled or failed (${result.type}). Make sure ${redirectUri} is in Spotify Redirect URIs.`,
+      };
+    }
 
-  await saveStored({
-    accessToken: data["access_token"],
-    refreshToken: data["refresh_token"],
-    expiresAt: Date.now() + (expiresIn - 60) * 1000,
-  });
+    const returned = new URL(result.url);
+    const authErr = returned.searchParams.get("error");
+    if (authErr) {
+      return { ok: false, error: `Spotify denied access: ${authErr}` };
+    }
+    const code = returned.searchParams.get("code");
+    if (!code) {
+      return { ok: false, error: "Spotify did not return an authorization code." };
+    }
+
+    const res = await fetch("https://accounts.spotify.com/api/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        client_id: id,
+        grant_type: "authorization_code",
+        code,
+        redirect_uri: redirectUri,
+        code_verifier: verifier,
+      }).toString(),
+    });
+    const rawJson: unknown = await res.json().catch(() => null);
+    const data =
+      typeof rawJson === "object" && rawJson !== null ? Object.fromEntries(Object.entries(rawJson)) : {};
+    if (!res.ok) {
+      const desc =
+        typeof data["error_description"] === "string"
+          ? data["error_description"]
+          : typeof data["error"] === "string"
+            ? data["error"]
+            : `HTTP ${res.status}`;
+      return { ok: false, error: `Spotify token error: ${desc}` };
+    }
+
+    if (typeof data["access_token"] !== "string" || typeof data["refresh_token"] !== "string") {
+      return { ok: false, error: "Spotify returned an invalid token payload." };
+    }
+    const expiresIn = typeof data["expires_in"] === "number" ? data["expires_in"] : 3600;
+
+    await saveStored({
+      accessToken: data["access_token"],
+      refreshToken: data["refresh_token"],
+      expiresAt: Date.now() + (expiresIn - 60) * 1000,
+    });
+    return { ok: true };
+  } catch (err: unknown) {
+    return { ok: false, error: err instanceof Error ? err.message : "Spotify sign-in failed." };
+  }
 }
 
 export function handleSpotifyCallback(): Promise<boolean> {

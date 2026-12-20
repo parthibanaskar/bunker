@@ -8,6 +8,7 @@ export function DiaryBgMedia() {
   const player = useVideoPlayer(DIARY_VIDEO_ASSET, (p) => {
     p.loop = true;
     p.muted = true;
+    p.audioMixingMode = "mixWithOthers";
     p.play();
   });
 

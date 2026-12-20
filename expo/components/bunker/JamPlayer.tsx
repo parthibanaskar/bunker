@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Image } from "expo-image";
 import { useEffect, useRef, useState } from "react";
-import { Pressable, ScrollView, TextInput, useWindowDimensions, View } from "react-native";
+import { Linking, Platform, Pressable, ScrollView, TextInput, useWindowDimensions, View } from "react-native";
 
 import { Display } from "@/components/bunker/Display";
 import { JamEmbed } from "@/components/bunker/JamEmbed";
@@ -29,6 +29,75 @@ import {
   isSpotifyConfigured,
   startSpotifyLogin,
 } from "@/lib/spotify-auth";
+
+async function searchSpotifyWithUserToken(q: string, token: string): Promise<SearchSongResult[]> {
+  const res = await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(q)}&type=track&limit=10`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) return [];
+  const raw: unknown = await res.json().catch(() => null);
+  if (typeof raw !== "object" || raw === null) return [];
+  const tracksObj = Reflect.get(raw, "tracks");
+  const items = typeof tracksObj === "object" && tracksObj !== null ? Reflect.get(tracksObj, "items") : null;
+  if (!Array.isArray(items)) return [];
+
+  const out: SearchSongResult[] = [];
+  for (const item of items) {
+    if (typeof item !== "object" || item === null) continue;
+    const id = Reflect.get(item, "id");
+    const title = Reflect.get(item, "name");
+    if (typeof id !== "string" || typeof title !== "string" || !id || !title) continue;
+    const artistsRaw = Reflect.get(item, "artists");
+    const artist = Array.isArray(artistsRaw)
+      ? artistsRaw
+          .map((a) => (typeof a === "object" && a !== null ? Reflect.get(a, "name") : null))
+          .filter((n): n is string => typeof n === "string" && n.length > 0)
+          .join(", ")
+      : "Spotify";
+    const durationMs = Reflect.get(item, "duration_ms");
+    const totalSec = typeof durationMs === "number" ? Math.max(0, Math.floor(durationMs / 1000)) : 0;
+    const duration =
+      totalSec > 0 ? `${Math.floor(totalSec / 60)}:${String(totalSec % 60).padStart(2, "0")}` : "";
+    const album = Reflect.get(item, "album");
+    const images = typeof album === "object" && album !== null ? Reflect.get(album, "images") : null;
+    const lastImg = Array.isArray(images) && images.length > 0 ? images[images.length - 1] : null;
+    const thumb =
+      typeof lastImg === "object" && lastImg !== null && typeof Reflect.get(lastImg, "url") === "string"
+        ? String(Reflect.get(lastImg, "url"))
+        : "";
+    out.push({
+      provider: "spotify",
+      id,
+      title,
+      artist: artist || "Spotify",
+      duration,
+      thumbnail: thumb,
+    });
+  }
+  return out;
+}
+
+async function performSongSearch(q: string, source: "spotify" | "youtube"): Promise<SearchSongResult[]> {
+  if (source === "spotify") {
+    const token = await getSpotifyToken();
+    if (token) {
+      const direct = await searchSpotifyWithUserToken(q, token);
+      if (direct.length > 0) return direct;
+    }
+    try {
+      const serverRes = await searchSongs({ q, source: "spotify" });
+      if (serverRes.results.length > 0) return serverRes.results;
+    } catch (err: unknown) {
+      const msg = err instanceof ApiError ? String((err.body as { error?: string } | null)?.error ?? "") : "";
+      if (msg !== "SPOTIFY_NOT_CONFIGURED") throw err;
+    }
+    // Fallback to YouTube results when Spotify server credentials aren't configured.
+    const ytFallback = await searchSongs({ q, source: "youtube" });
+    return ytFallback.results;
+  }
+  const ytRes = await searchSongs({ q, source: "youtube" });
+  return ytRes.results;
+}
 
 type SearchSongResult = SearchSongsOutput["results"][number];
 
@@ -132,23 +201,19 @@ export function JamPlayer() {
     setSearchingSource("spotify");
     setError(null);
     const timer = setTimeout(() => {
-      searchSongs({ q, source: "spotify" })
-        .then((data) => {
+      performSongSearch(q, "spotify")
+        .then((items) => {
           if (seq !== searchSeqRef.current) return;
           setError(null);
           setResultsSource("spotify");
-          setResults(data.results);
+          setResults(items);
           setSearchingSource(null);
         })
         .catch((err: unknown) => {
           if (seq !== searchSeqRef.current) return;
           setSearchingSource(null);
           const msg = err instanceof ApiError ? String((err.body as { error?: string } | null)?.error ?? err.message) : "Spotify search failed.";
-          setError(
-            msg === "SPOTIFY_NOT_CONFIGURED"
-              ? "Add SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET in env to enable Spotify search."
-              : `Spotify search error: ${msg}`,
-          );
+          setError(`Spotify search error: ${msg}`);
         });
     }, 380);
 
@@ -171,17 +236,19 @@ export function JamPlayer() {
     setSearchingSource("youtube");
     setError(null);
     const timer = setTimeout(() => {
-      searchSongs({ q, source: "youtube" })
-        .then((data) => {
+      performSongSearch(q, "youtube")
+        .then((items) => {
           if (seq !== searchSeqRef.current) return;
           setError(null);
           setResultsSource("youtube");
-          setResults(data.results);
+          setResults(items);
           setSearchingSource(null);
         })
-        .catch(() => {
+        .catch((err: unknown) => {
           if (seq !== searchSeqRef.current) return;
           setSearchingSource(null);
+          const msg = err instanceof ApiError ? String((err.body as { error?: string } | null)?.error ?? err.message) : "YouTube search failed.";
+          setError(`YouTube search error: ${msg}`);
         });
     }, 380);
 
@@ -419,7 +486,7 @@ export function JamPlayer() {
     triedEmbedIdsRef.current.clear();
     setSpotifyQuery("");
     setYtQuery("");
-    if (item.provider === "youtube" || spotifyConnected) {
+    if (item.provider === "youtube" || (spotifyConnected && Platform.OS === "web")) {
       playTrack(toTrack(item));
       return;
     }
@@ -454,24 +521,18 @@ export function JamPlayer() {
     const seq = ++searchSeqRef.current;
     setSearchingSource(source);
     try {
-      const data = await searchSongs({ q, source });
+      const items = await performSongSearch(q, source);
       if (seq !== searchSeqRef.current) return;
       setError(null);
       setResultsSource(source);
-      setResults(data.results);
+      setResults(items);
       if (source === "spotify") setSpotifyQuery("");
       else setYtQuery("");
-      if (data.results.length === 0) setError("No songs found. Try another search.");
+      if (items.length === 0) setError("No songs found. Try another search.");
     } catch (err: unknown) {
       if (seq !== searchSeqRef.current) return;
       const msg = err instanceof ApiError ? String((err.body as { error?: string } | null)?.error ?? err.message) : "Search failed.";
-      setError(
-        source === "spotify"
-          ? msg === "SPOTIFY_NOT_CONFIGURED"
-            ? "Add SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET in env to enable Spotify search."
-            : `Spotify search error: ${msg}`
-          : `YouTube search error: ${msg}`,
-      );
+      setError(source === "spotify" ? `Spotify search error: ${msg}` : `YouTube search error: ${msg}`);
     } finally {
       if (seq === searchSeqRef.current) setSearchingSource(null);
     }
@@ -996,10 +1057,19 @@ export function JamPlayer() {
             if (spotifyConnected) {
               disconnectSpotify();
               setSpotifyConnected(false);
+              setError(null);
             } else if (isSpotifyConfigured()) {
-              void startSpotifyLogin().then(() =>
-                getSpotifyToken().then((t) => setSpotifyConnected(Boolean(t))),
-              );
+              setError(null);
+              void startSpotifyLogin().then((res) => {
+                if (!res.ok) {
+                  setError(res.error);
+                  return;
+                }
+                setSpotifyConnected(true);
+                if (spotifyQuery.trim().length >= 2) {
+                  void runSearch("spotify");
+                }
+              });
             } else {
               setError(
                 `Add EXPO_PUBLIC_SPOTIFY_CLIENT_ID in expo/eas.json & ${getSpotifyRedirectUri()} in Spotify Dashboard. Full audio already plays via ▶ Play Full Audio.`,

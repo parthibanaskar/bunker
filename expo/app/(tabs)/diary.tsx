@@ -34,6 +34,7 @@ export default function DiaryTab() {
   const [section, setSection] = useState<DiaryTabId>("mood");
   const [data, setData] = useState<GetDiaryOutput | null>(null);
   const [failed, setFailed] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [tickNow, setTickNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -47,8 +48,10 @@ export default function DiaryTab() {
       const next = await getDiary({ tzMinutes });
       setData(next);
       setFailed(false);
-    } catch {
+      setErrorMsg(null);
+    } catch (err: unknown) {
       setFailed(true);
+      setErrorMsg(err instanceof Error ? err.message : "Failed to load diary");
     }
   }, []);
 
@@ -146,6 +149,9 @@ export default function DiaryTab() {
               <Text className="text-center text-[14px] text-muted-foreground">
                 Couldn&apos;t load your Diary yet. Make sure you&apos;ve paired in a bunker.
               </Text>
+              {errorMsg ? (
+                <Text className="text-center text-[12px] text-destructive">{errorMsg}</Text>
+              ) : null}
               <Button variant="tinted" onPress={() => void load()}>
                 Try again
               </Button>

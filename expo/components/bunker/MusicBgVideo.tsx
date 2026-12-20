@@ -8,6 +8,7 @@ export function MusicBgVideo() {
   const player = useVideoPlayer(BG_VIDEO_ASSET, (p) => {
     p.loop = true;
     p.muted = true;
+    p.audioMixingMode = "mixWithOthers";
     p.play();
   });
 

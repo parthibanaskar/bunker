@@ -187,14 +187,41 @@ export const Route = createFileRoute("/api/public/music-search")({
               "Accept-Language": "en-US,en;q=0.9",
             },
           });
-          if (!res.ok) return { results: [] };
-          const html = await res.text();
-          const match = html.match(/var ytInitialData = (\{.*?\});<\/script>/);
-          if (!match?.[1]) return { results: [] };
-          const parsed: unknown = JSON.parse(match[1]);
-          const results: SongResult[] = [];
-          collectRenderers(parsed, results);
-          return { results };
+          if (res.ok) {
+            const html = await res.text();
+            const match = html.match(/var ytInitialData = (\{.*?\});<\/script>/);
+            if (match?.[1]) {
+              const parsed: unknown = JSON.parse(match[1]);
+              const results: SongResult[] = [];
+              collectRenderers(parsed, results);
+              if (results.length > 0) return { results };
+            }
+          }
+
+          // Fallback to YouTube Innertube search API when HTML scraping is blocked in serverless regions.
+          const ytApiRes = await fetch("https://www.youtube.com/youtubei/v1/search?prettyPrint=false", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+            },
+            body: JSON.stringify({
+              context: {
+                client: {
+                  clientName: "WEB",
+                  clientVersion: "2.20240529.01.00",
+                  hl: "en",
+                  gl: "US",
+                },
+              },
+              query: trimmed,
+            }),
+          });
+          if (!ytApiRes.ok) return { results: [] };
+          const apiParsed: unknown = await ytApiRes.json();
+          const apiResults: SongResult[] = [];
+          collectRenderers(apiParsed, apiResults);
+          return { results: apiResults };
         },
       }),
     ),
