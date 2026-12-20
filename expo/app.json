@@ -55,7 +55,8 @@
       "expo-web-browser",
       "expo-image",
       "expo-font",
-      "expo-audio"
+      "expo-audio",
+      "expo-video"
     ],
     "extra": {
       "router": {

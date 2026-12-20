@@ -358,9 +358,23 @@ export function JamPlayer() {
     syncAll({ jam: nextJam, ...(nextQueue ? { queue: nextQueue } : {}) });
   };
 
-  /** Automatically swap a YouTube upload if the label blocked embedding (or fall back to Spotify if connected). */
+  /** Automatically swap a YouTube upload if blocked, or play full YouTube audio when Spotify embed falls back. */
   const handleEmbedError = async () => {
-    if (!jam || jam.provider !== "youtube") return;
+    if (!jam) return;
+    if (jam.provider === "spotify") {
+      try {
+        const yt = await searchSongs({ q: `${jam.title} ${jam.artist} audio`, source: "youtube" });
+        const best = yt.results[0];
+        if (best) {
+          playTrack(toTrack(best), undefined, false);
+          return;
+        }
+      } catch {
+        // Ignore fallback errors.
+      }
+      setError("Could not load full audio on YouTube — try Open in Spotify.");
+      return;
+    }
     triedEmbedIdsRef.current.add(jam.id);
     if (triedEmbedIdsRef.current.size <= 2) {
       try {

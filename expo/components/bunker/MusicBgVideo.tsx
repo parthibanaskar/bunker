@@ -1,10 +1,16 @@
-import { Image } from "expo-image";
+import { useVideoPlayer, VideoView } from "expo-video";
 import { View } from "react-native";
 
-const MUSIC_BG_ASSET = require("../../assets/music_room.jpg");
+const BG_VIDEO_ASSET = require("../../assets/media/music-bg.mp4");
 
-/** Native Music Room background rendering the music room illustration at 50% opacity. */
+/** Native Music Room background playing the looping lofi video at 50% opacity. */
 export function MusicBgVideo() {
+  const player = useVideoPlayer(BG_VIDEO_ASSET, (p) => {
+    p.loop = true;
+    p.muted = true;
+    p.play();
+  });
+
   return (
     <View
       pointerEvents="none"
@@ -17,10 +23,11 @@ export function MusicBgVideo() {
         overflow: "hidden",
       }}
     >
-      <Image
-        source={MUSIC_BG_ASSET}
-        style={{ width: "100%", height: "100%", opacity: 0.5 }}
+      <VideoView
+        player={player}
+        nativeControls={false}
         contentFit="cover"
+        style={{ width: "100%", height: "100%", opacity: 0.5 }}
       />
       <View
         style={{
@@ -29,7 +36,7 @@ export function MusicBgVideo() {
           right: 0,
           bottom: 0,
           left: 0,
-          backgroundColor: "rgba(11, 13, 36, 0.36)",
+          backgroundColor: "rgba(11, 13, 36, 0.32)",
         }}
       />
     </View>
