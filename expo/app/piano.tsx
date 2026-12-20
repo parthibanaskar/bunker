@@ -108,14 +108,14 @@ export default function PianoRoom() {
         <View className="flex-1 overflow-hidden">
           <Image
             source={require("../assets/music_room.jpg")}
-            style={StyleSheet.absoluteFillObject}
+            style={StyleSheet.absoluteFill}
             contentFit="cover"
             accessibilityLabel="Music room with an upright piano, guitars, record player, fairy lights, the boy playing piano, the girl watching beside him, and both cats"
           />
           <LinearGradient
             colors={["rgba(11, 13, 36, 0.45)", "transparent", "rgba(11, 13, 36, 0.5)", palette.dark.background]}
             locations={[0, 0.25, 0.8, 1]}
-            style={StyleSheet.absoluteFillObject}
+            style={StyleSheet.absoluteFill}
           />
 
           {/* Floating musical notes */}

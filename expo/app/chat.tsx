@@ -71,7 +71,21 @@ export default function Chat() {
     counter.current += 1;
     const id = `local-${counter.current}`;
     setText("");
-    setMessages((cur) => merge(cur ?? [], [{ id, body, mine: true, createdAt: new Date(Date.now() + clockOffsetMs).toISOString(), pending: true }]));
+    setMessages((cur) =>
+      merge(cur ?? [], [
+        {
+          id,
+          kind: "text",
+          body,
+          photoUrl: null,
+          mine: true,
+          lovedByMe: false,
+          lovedByThem: false,
+          createdAt: new Date(Date.now() + clockOffsetMs).toISOString(),
+          pending: true,
+        },
+      ]),
+    );
     deliver(body, id);
   };
 
