@@ -10,7 +10,8 @@
       "env": {
         "EXPO_PUBLIC_API_URL": "https://bunker-rho-seven.vercel.app",
         "EXPO_PUBLIC_SUPABASE_URL": "https://cinjntkfainlqynrlify.supabase.co",
-        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_-gkugVqv_36fuIjkQSEVeg_mc3k6Zr2"
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_-gkugVqv_36fuIjkQSEVeg_mc3k6Zr2",
+        "EXPO_PUBLIC_SPOTIFY_CLIENT_ID": "5f9f926c5d7843b0871f97125ba09ec5"
       }
     },
     "preview": {
@@ -24,7 +25,8 @@
       "env": {
         "EXPO_PUBLIC_API_URL": "https://bunker-rho-seven.vercel.app",
         "EXPO_PUBLIC_SUPABASE_URL": "https://cinjntkfainlqynrlify.supabase.co",
-        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_-gkugVqv_36fuIjkQSEVeg_mc3k6Zr2"
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_-gkugVqv_36fuIjkQSEVeg_mc3k6Zr2",
+        "EXPO_PUBLIC_SPOTIFY_CLIENT_ID": "5f9f926c5d7843b0871f97125ba09ec5"
       }
     },
     "production": {
@@ -35,7 +37,8 @@
       "env": {
         "EXPO_PUBLIC_API_URL": "https://bunker-rho-seven.vercel.app",
         "EXPO_PUBLIC_SUPABASE_URL": "https://cinjntkfainlqynrlify.supabase.co",
-        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_-gkugVqv_36fuIjkQSEVeg_mc3k6Zr2"
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_-gkugVqv_36fuIjkQSEVeg_mc3k6Zr2",
+        "EXPO_PUBLIC_SPOTIFY_CLIENT_ID": "5f9f926c5d7843b0871f97125ba09ec5"
       }
     }
   },
