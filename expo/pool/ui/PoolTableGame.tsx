@@ -335,8 +335,9 @@ export function PoolTableGame({
   const playW = viewWidth - railThickness * 2;
   const playH = viewHeight - railThickness * 2;
 
-  const availW = Math.max(260, win.width - 108);
-  const availH = Math.max(180, win.height - 134);
+  const isPortrait = win.width < win.height;
+  const availW = isPortrait ? Math.max(260, win.width - 20) : Math.max(260, win.width - 116);
+  const availH = isPortrait ? Math.max(180, win.height - 270) : Math.max(180, win.height - 134);
   const ratio = viewWidth / viewHeight;
   const tableW = Math.min(availW, availH * ratio, 920);
   const tableH = tableW / ratio;
@@ -381,14 +382,17 @@ export function PoolTableGame({
     [commitSnapshot, cueBall, isMyTurn, onEight, pockets, tableH, tableW, viewHeight, viewWidth],
   );
 
+  const handleCoordRef = useRef(handleTableCoordinate);
+  handleCoordRef.current = handleTableCoordinate;
+
   const tablePan = useMemo(
     () =>
       Gesture.Pan()
         .enabled(isMyTurn)
         .minDistance(3)
         .runOnJS(true)
-        .onUpdate((e) => handleTableCoordinate(e.x, e.y, false)),
-    [handleTableCoordinate, isMyTurn],
+        .onUpdate((e) => handleCoordRef.current(e.x, e.y, false)),
+    [isMyTurn],
   );
 
   const tableTap = useMemo(
@@ -397,9 +401,9 @@ export function PoolTableGame({
         .enabled(isMyTurn)
         .runOnJS(true)
         .onEnd((e, ok) => {
-          if (ok) handleTableCoordinate(e.x, e.y, true);
+          if (ok) handleCoordRef.current(e.x, e.y, true);
         }),
-    [handleTableCoordinate, isMyTurn],
+    [isMyTurn],
   );
 
   const tableGesture = useMemo(() => Gesture.Exclusive(tablePan, tableTap), [tablePan, tableTap]);
@@ -431,9 +435,19 @@ export function PoolTableGame({
         onOpenPause={onPause}
       />
 
-      {/* Center Arena: Fine Aim + Felt Table + Power & Spin */}
-      <View className="flex-1 flex-row items-center justify-center gap-2">
-        <FineAimBar disabled={!isMyTurn} onDeltaAngle={(delta) => setAimAngle((a) => a + delta)} />
+      {/* Center Arena: Responsive for Portrait (Android/iOS) & Landscape */}
+      <View
+        style={{
+          flex: 1,
+          flexDirection: isPortrait ? "column" : "row",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: isPortrait ? 12 : 8,
+        }}
+      >
+        {!isPortrait ? (
+          <FineAimBar disabled={!isMyTurn} onDeltaAngle={(delta) => setAimAngle((a) => a + delta)} />
+        ) : null}
 
         <GestureDetector gesture={tableGesture}>
           <View
@@ -468,7 +482,17 @@ export function PoolTableGame({
           </View>
         </GestureDetector>
 
-        <View style={{ alignItems: "center", gap: 10 }}>
+        <View
+          style={{
+            flexDirection: isPortrait ? "row" : "column",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: isPortrait ? 20 : 10,
+          }}
+        >
+          {isPortrait ? (
+            <FineAimBar disabled={!isMyTurn} onDeltaAngle={(delta) => setAimAngle((a) => a + delta)} />
+          ) : null}
           <SpinSelector
             spinX={spinX}
             spinY={spinY}

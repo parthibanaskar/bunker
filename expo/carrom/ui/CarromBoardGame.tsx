@@ -380,7 +380,7 @@ export function CarromBoardGame({
   }, [aimAngle, executeFlick, paused, snap.match.currentTurn, snap.match.phase, snap.match.players, snap.moving]);
 
   const { size, center } = CARROM_BOARD_SPEC;
-  const boardPx = Math.max(255, Math.min(win.width - 54, win.height - 235, 520));
+  const boardPx = Math.max(250, Math.min(win.width - 68, win.height - 235, 520));
 
   const activeSeat = snap.match.players[snap.match.currentTurn]!;
   const isMyTurn = snap.match.phase === "playing" && !activeSeat.isBot && !snap.moving;
@@ -405,6 +405,13 @@ export function CarromBoardGame({
 
   // Slingshot drag backwards from striker -> opposite direction aim & power!
   const slingshotLastStep = useRef(0);
+  const aimAngleRef = useRef(aimAngle);
+  aimAngleRef.current = aimAngle;
+  const strikerRef = useRef(striker);
+  strikerRef.current = striker;
+  const executeFlickRef = useRef(executeFlick);
+  executeFlickRef.current = executeFlick;
+
   const slingshotGesture = useMemo(
     () =>
       Gesture.Pan()
@@ -412,17 +419,19 @@ export function CarromBoardGame({
         .minDistance(4)
         .runOnJS(true)
         .onUpdate((e) => {
-          if (!striker) return;
+          const curStriker = strikerRef.current;
+          if (!curStriker) return;
           const gx = (e.x / boardPx) * size;
           const gy = (e.y / boardPx) * size;
-          const dx = striker.x - gx;
-          const dy = striker.y - gy;
+          const dx = curStriker.x - gx;
+          const dy = curStriker.y - gy;
           const dist = Math.hypot(dx, dy);
           if (dist < 10) return;
 
           const angle = Math.atan2(dy, dx);
           const p = Math.max(0.08, Math.min(1, (dist - 12) / 118));
           pullPowerRef.current = p;
+          aimAngleRef.current = angle;
           setAimAngle(angle);
           setPullPower(p);
           const notch = Math.floor(p * 8);
@@ -433,14 +442,15 @@ export function CarromBoardGame({
         })
         .onEnd(() => {
           const p = pullPowerRef.current;
+          const curStriker = strikerRef.current;
           pullPowerRef.current = 0;
           slingshotLastStep.current = 0;
           setPullPower(0);
-          if (p >= 0.08 && isStrikerPlacementValid(simRef.current, striker?.x ?? center, striker?.y ?? center)) {
-            executeFlick(aimAngle, p);
+          if (p >= 0.08 && isStrikerPlacementValid(simRef.current, curStriker?.x ?? center, curStriker?.y ?? center)) {
+            executeFlickRef.current(aimAngleRef.current, p);
           }
         }),
-    [aimAngle, boardPx, center, executeFlick, hapticsEnabled, isMyTurn, size, striker],
+    [boardPx, center, hapticsEnabled, isMyTurn, size],
   );
 
   const guide = useMemo(

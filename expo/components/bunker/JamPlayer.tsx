@@ -989,30 +989,34 @@ export function JamPlayer() {
         <Display medium className="text-[22px] leading-[28px]">
           Music Player
         </Display>
-        {isSpotifyConfigured() ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => {
-              tick();
-              if (spotifyConnected) {
-                disconnectSpotify();
-                setSpotifyConnected(false);
-              } else {
-                void startSpotifyLogin();
-              }
-            }}
-            className="rounded-full px-3.5 py-1.5 active:opacity-80"
-            style={{
-              backgroundColor: spotifyConnected ? "rgba(16, 185, 129, 0.2)" : "rgba(15, 16, 40, 0.78)",
-              borderWidth: 1,
-              borderColor: spotifyConnected ? "rgba(52, 211, 153, 0.55)" : "rgba(196, 181, 253, 0.35)",
-            }}
-          >
-            <Text className="text-[12px] font-medium text-foreground">
-              {spotifyConnected ? "Spotify Premium ✓" : "Connect Spotify"}
-            </Text>
-          </Pressable>
-        ) : null}
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => {
+            tick();
+            if (spotifyConnected) {
+              disconnectSpotify();
+              setSpotifyConnected(false);
+            } else if (isSpotifyConfigured()) {
+              void startSpotifyLogin().then(() =>
+                getSpotifyToken().then((t) => setSpotifyConnected(Boolean(t))),
+              );
+            } else {
+              setError(
+                `Add EXPO_PUBLIC_SPOTIFY_CLIENT_ID in expo/eas.json & ${getSpotifyRedirectUri()} in Spotify Dashboard. Full audio already plays via ▶ Play Full Audio.`,
+              );
+            }
+          }}
+          className="rounded-full px-3.5 py-1.5 active:opacity-80"
+          style={{
+            backgroundColor: spotifyConnected ? "rgba(16, 185, 129, 0.2)" : "rgba(15, 16, 40, 0.78)",
+            borderWidth: 1,
+            borderColor: spotifyConnected ? "rgba(52, 211, 153, 0.55)" : "rgba(196, 181, 253, 0.35)",
+          }}
+        >
+          <Text className="text-[12px] font-medium text-foreground">
+            {spotifyConnected ? "Spotify Connected ✓" : "Connect Spotify"}
+          </Text>
+        </Pressable>
       </View>
       <Text
         className="pb-item text-[14px] text-foreground/90"

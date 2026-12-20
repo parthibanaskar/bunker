@@ -190,8 +190,9 @@ export function PowerPullBar({
   onShoot: (p: number) => void;
 }) {
   const [pull, setPull] = useState(0);
+  const pullRef = useRef(0);
   const lastStepRef = useRef(0);
-  const barH = 148;
+  const barH = 116;
 
   const pan = useMemo(
     () =>
@@ -200,7 +201,8 @@ export function PowerPullBar({
         .minDistance(2)
         .runOnJS(true)
         .onUpdate((e) => {
-          const next = Math.max(0, Math.min(1, e.translationY / 115));
+          const next = Math.max(0, Math.min(1, e.translationY / 95));
+          pullRef.current = next;
           setPull(next);
           onPullChange(next);
           const notch = Math.floor(next * 8);
@@ -210,7 +212,8 @@ export function PowerPullBar({
           }
         })
         .onEnd(() => {
-          const finalPower = pull;
+          const finalPower = pullRef.current;
+          pullRef.current = 0;
           setPull(0);
           onPullChange(0);
           lastStepRef.current = 0;
@@ -218,7 +221,7 @@ export function PowerPullBar({
             onShoot(finalPower);
           }
         }),
-    [disabled, hapticsEnabled, onPullChange, onShoot, pull],
+    [disabled, hapticsEnabled, onPullChange, onShoot],
   );
 
   return (
