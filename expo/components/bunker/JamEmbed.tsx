@@ -37,6 +37,15 @@ function buildYoutubeHtml(videoId: string, startSec: number, autoplay: boolean):
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
   var player;
+  var playerReady = false;
+  var desiredPlaying = ${autoplay ? "true" : "false"};
+  function syncPlay(nextPlaying) {
+    desiredPlaying = nextPlaying;
+    if (player && playerReady) {
+      if (nextPlaying) player.playVideo();
+      else player.pauseVideo();
+    }
+  }
   function send(msg) {
     if (window.ReactNativeWebView) {
       window.ReactNativeWebView.postMessage(JSON.stringify(msg));
@@ -55,7 +64,9 @@ function buildYoutubeHtml(videoId: string, startSec: number, autoplay: boolean):
       },
       events: {
         onReady: function(e) {
-          if (${autoplay ? "true" : "false"}) e.target.playVideo();
+          playerReady = true;
+          if (desiredPlaying) e.target.playVideo();
+          else e.target.pauseVideo();
         },
         onStateChange: function(e) {
           var posMs = Math.round((e.target.getCurrentTime ? e.target.getCurrentTime() : 0) * 1000);
@@ -110,9 +121,7 @@ export function JamEmbed({
       if (jam.isPlaying !== prevPlayingRef.current) {
         prevPlayingRef.current = jam.isPlaying;
         lastSyncedPosRef.current = jam.positionMs;
-        const cmd = jam.isPlaying
-          ? "player && player.playVideo && player.playVideo();"
-          : "player && player.pauseVideo && player.pauseVideo();";
+        const cmd = jam.isPlaying ? "syncPlay(true);" : "syncPlay(false);";
         webRef.current.injectJavaScript(`${cmd} true;`);
         return;
       }
@@ -233,6 +242,9 @@ export function JamEmbed({
             originWhitelist={["*"]}
             javaScriptEnabled
             domStorageEnabled
+            thirdPartyCookiesEnabled
+            mixedContentMode="always"
+            setSupportMultipleWindows={false}
             allowsInlineMediaPlayback
             allowsFullscreenVideo
             mediaPlaybackRequiresUserAction={false}

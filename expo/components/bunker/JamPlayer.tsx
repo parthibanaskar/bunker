@@ -345,12 +345,12 @@ export function JamPlayer() {
 
     const seedNorm = normTitle(seed.title);
     let cancelled = false;
-    searchSongs({ q: query, source })
-      .then((data) => {
+    performSongSearch(query, source)
+      .then((items) => {
         if (cancelled) return;
         const seen = new Set<string>([seedNorm]);
         const unique: SearchSongResult[] = [];
-        for (const r of data.results) {
+        for (const r of items) {
           if (r.id === seed.id) continue;
           const n = normTitle(r.title);
           if (!n || seen.has(n) || (seedNorm && n.includes(seedNorm))) continue;
@@ -434,8 +434,8 @@ export function JamPlayer() {
     if (!jam) return;
     if (jam.provider === "spotify") {
       try {
-        const yt = await searchSongs({ q: `${jam.title} ${jam.artist} audio`, source: "youtube" });
-        const best = yt.results[0];
+        const yt = await performSongSearch(`${jam.title} ${jam.artist} audio`, "youtube");
+        const best = yt[0];
         if (best) {
           playTrack(toTrack(best), undefined, false);
           return;
@@ -449,8 +449,8 @@ export function JamPlayer() {
     triedEmbedIdsRef.current.add(jam.id);
     if (triedEmbedIdsRef.current.size <= 2) {
       try {
-        const alt = await searchSongs({ q: `${jam.title} audio`, source: "youtube" });
-        const candidate = alt.results.find((r) => !triedEmbedIdsRef.current.has(r.id));
+        const alt = await performSongSearch(`${jam.title} audio`, "youtube");
+        const candidate = alt.find((r) => !triedEmbedIdsRef.current.has(r.id));
         if (candidate) {
           playTrack(
             {
