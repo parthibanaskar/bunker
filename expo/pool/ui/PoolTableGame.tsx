@@ -68,10 +68,24 @@ function copyParticles(items: readonly PoolParticle[]): RenderSnapshot["particle
   return out;
 }
 
-/** Complete interactive 8-Ball Pool Game Table (Steps 2-7). */
+export interface PoolRemoteShot {
+  seq: number;
+  angle: number;
+  power: number;
+  spinX: number;
+  spinY: number;
+  balls: SimPoolBall[];
+  match: PoolMatchState;
+}
+
+/** Complete interactive 8-Ball Pool Game Table (Steps 2-7 + 2P Sync). */
 export function PoolTableGame({
   difficulty,
   aimGuide,
+  p2IsBot = true,
+  mySeat = 0,
+  incomingShot = null,
+  onBroadcastShot,
   soundEnabled,
   musicEnabled,
   hapticsEnabled,
@@ -82,6 +96,10 @@ export function PoolTableGame({
 }: {
   difficulty: PoolBotDifficulty;
   aimGuide: AimGuideLevel;
+  p2IsBot?: boolean;
+  mySeat?: number;
+  incomingShot?: PoolRemoteShot | null;
+  onBroadcastShot?: (shot: Omit<PoolRemoteShot, "seq">) => void;
   soundEnabled: boolean;
   musicEnabled: boolean;
   hapticsEnabled: boolean;
@@ -94,7 +112,7 @@ export function PoolTableGame({
   const pockets = useMemo(() => createPoolPockets(), []);
   const fxPoolRef = useRef(new PoolParticlePool(120));
   const simBallsRef = useRef<SimPoolBall[]>(toSimBalls(createInitialPoolRack()));
-  const matchRef = useRef<PoolMatchState>(createPoolMatchState({ p2IsBot: true }));
+  const matchRef = useRef<PoolMatchState>(createPoolMatchState({ p2IsBot }));
   const telRef = useRef<ShotTelemetry>(createShotTelemetry());
   const shotStartRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const eventsRef = useRef<PoolSimEvent[]>([]);
@@ -138,7 +156,7 @@ export function PoolTableGame({
   // Reset rack when rematch/restart requested.
   useEffect(() => {
     simBallsRef.current = toSimBalls(createInitialPoolRack());
-    matchRef.current = createPoolMatchState({ p2IsBot: true });
+    matchRef.current = createPoolMatchState({ p2IsBot });
     fxPoolRef.current = new PoolParticlePool(120);
     telRef.current = createShotTelemetry();
     accumRef.current = 0;
@@ -262,13 +280,33 @@ export function PoolTableGame({
   }, [commitSnapshot, onMatchStateChange, paused, pockets]);
 
   const executeStrike = useCallback(
-    (angleRad: number, power01: number, sX: number, sY: number, calledPocket?: string | null) => {
+    (
+      angleRad: number,
+      power01: number,
+      sX: number,
+      sY: number,
+      calledPocket?: string | null,
+      isRemote = false,
+    ) => {
       if (anyPoolBallMoving(simBallsRef.current) || matchRef.current.phase !== "playing") return;
       const cue = simBallsRef.current.find((b) => b.id === 0);
       if (!cue || cue.pocketed) return;
 
       if (calledPocket) {
         matchRef.current = { ...matchRef.current, calledPocketId: calledPocket };
+      }
+      if (!isRemote && !p2IsBot && onBroadcastShot) {
+        onBroadcastShot({
+          angle: angleRad,
+          power: power01,
+          spinX: sX,
+          spinY: sY,
+          balls: simBallsRef.current.map((b) => ({ ...b })),
+          match: {
+            ...matchRef.current,
+            players: [{ ...matchRef.current.players[0] }, { ...matchRef.current.players[1] }],
+          },
+        });
       }
       matchRef.current = { ...matchRef.current, ballInHand: false };
       telRef.current = createShotTelemetry();
@@ -284,11 +322,35 @@ export function PoolTableGame({
       playPoolSfx("cueStrike", power01, soundRef.current, hapticsRef.current);
       commitSnapshot(true);
     },
-    [commitSnapshot],
+    [commitSnapshot, onBroadcastShot, p2IsBot],
   );
+
+  // Apply remote partner shot in 2P online mode.
+  const lastRemoteSeqRef = useRef(0);
+  useEffect(() => {
+    if (!incomingShot || incomingShot.seq === lastRemoteSeqRef.current) return;
+    lastRemoteSeqRef.current = incomingShot.seq;
+    simBallsRef.current = incomingShot.balls.map((b) => ({ ...b }));
+    matchRef.current = {
+      ...incomingShot.match,
+      players: [{ ...incomingShot.match.players[0] }, { ...incomingShot.match.players[1] }],
+    };
+    setAimAngle(incomingShot.angle);
+    setSpinX(incomingShot.spinX);
+    setSpinY(incomingShot.spinY);
+    executeStrike(
+      incomingShot.angle,
+      incomingShot.power,
+      incomingShot.spinX,
+      incomingShot.spinY,
+      incomingShot.match.calledPocketId,
+      true,
+    );
+  }, [executeStrike, incomingShot]);
 
   // Bot turn controller with realistic 1.2s pause + animated line-up.
   useEffect(() => {
+    if (!p2IsBot) return;
     if (paused || snap.moving || snap.match.phase !== "playing") return;
     if (snap.match.currentTurn !== 1) return;
 
@@ -312,11 +374,11 @@ export function PoolTableGame({
     }, 1050);
 
     return () => clearTimeout(id);
-  }, [difficulty, executeStrike, paused, pockets, snap.match.currentTurn, snap.match.phase, snap.moving]);
+  }, [difficulty, executeStrike, p2IsBot, paused, pockets, snap.match.currentTurn, snap.match.phase, snap.moving]);
 
   // 25-second shot clock countdown.
   useEffect(() => {
-    if (paused || snap.moving || snap.match.phase !== "playing" || snap.match.currentTurn !== 0) return;
+    if (paused || snap.moving || snap.match.phase !== "playing" || snap.match.currentTurn !== mySeat) return;
     const id = setInterval(() => {
       setTimerSec((prev) => {
         if (prev <= 1) {
@@ -342,10 +404,10 @@ export function PoolTableGame({
   const tableW = Math.min(availW, availH * ratio, 920);
   const tableH = tableW / ratio;
 
-  const isMyTurn = snap.match.phase === "playing" && snap.match.currentTurn === 0 && !snap.moving;
+  const isMyTurn = snap.match.phase === "playing" && snap.match.currentTurn === mySeat && !snap.moving;
   const cueBall = snap.balls.find((b) => b.id === 0);
   const cueValidSpot = cueBall ? isValidCuePlacement(snap.balls, cueBall.x, cueBall.y) : true;
-  const onEight = isOnEightBall(snap.balls, snap.match.players[0]);
+  const onEight = isOnEightBall(snap.balls, snap.match.players[mySeat] ?? snap.match.players[0]);
 
   const handleTableCoordinate = useCallback(
     (px: number, py: number, isTap: boolean) => {

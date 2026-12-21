@@ -18,6 +18,8 @@ import { UnoEffects, type UnoEffectCommand } from "@/components/uno/UnoEffects";
 import { UnoFontLoader } from "@/components/uno/UnoFontLoader";
 import { UnoHand } from "@/components/uno/UnoHand";
 import { recordArcadeMatch } from "@/lib/api.gen";
+import { useArcadeSync } from "@/lib/arcade-sync";
+import { useBunker } from "@/lib/bunker";
 import {
   FONT_BODY,
   FONT_HEADING,
@@ -74,14 +76,31 @@ function buildMatchPlayers(botCount: 1 | 2 | 3, difficulty: BotDifficulty): UnoP
   return players;
 }
 
+function isUnoState(v: unknown): v is UnoState {
+  return (
+    typeof v === "object" &&
+    v !== null &&
+    "players" in v &&
+    Array.isArray(v.players) &&
+    "discardPile" in v &&
+    "drawPile" in v
+  );
+}
+
 export default function UnoScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { session, home } = useBunker();
+  const userId = session?.user.id ?? null;
+  const partnerName = home?.bunker?.partner?.displayName ?? "Partner";
+  const myName = home?.me.displayName ?? "You";
 
   const [screen, setScreen] = useState<ScreenMode>("home");
   const [botCount, setBotCount] = useState<1 | 2 | 3>(2);
   const [difficulty, setDifficulty] = useState<BotDifficulty>("medium");
-  const [stubNotice, setStubNotice] = useState(false);
+  const [opponentMode, setOpponentMode] = useState<"bot" | "partner">("bot");
+  const [mySeat, setMySeat] = useState(0);
+  const [hostId, setHostId] = useState<string | null>(null);
 
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [hapticsEnabled, setHapticsEnabled] = useState(true);
@@ -90,6 +109,10 @@ export default function UnoScreen() {
   const [showSettings, setShowSettings] = useState(false);
 
   const [game, setGame] = useState<UnoState | null>(null);
+  const gameRef = useRef<UnoState | null>(null);
+  gameRef.current = game;
+  const hostIdRef = useRef<string | null>(null);
+  hostIdRef.current = hostId;
   const [pendingWildCard, setPendingWildCard] = useState<UnoCard | null>(null);
   const [dealKey, setDealKey] = useState(0);
   const [turnLeftMs, setTurnLeftMs] = useState(TURN_DURATION_MS);
@@ -115,7 +138,44 @@ export default function UnoScreen() {
     []
   );
 
+  const sendUnoSync = useArcadeSync(
+    "uno",
+    Boolean(home?.bunker),
+    (payload) => {
+      const incoming = payload["state"];
+      const incomingHost = typeof payload["hostId"] === "string" ? payload["hostId"] : null;
+      if (!isUnoState(incoming)) return;
+      setOpponentMode("partner");
+      setHostId(incomingHost);
+      setMySeat(incomingHost && incomingHost === userId ? 0 : 1);
+      setGame(incoming);
+      setPendingWildCard(null);
+      setScreen("table");
+    },
+    () => {
+      if (opponentMode !== "partner" || !gameRef.current) return null;
+      return { hostId: hostIdRef.current, state: gameRef.current };
+    },
+  );
+
+  const applyAndSync = useCallback(
+    (updater: (prev: UnoState) => UnoState) => {
+      setGame((prev) => {
+        if (!prev) return prev;
+        const next = updater(prev);
+        if (opponentMode === "partner") {
+          sendUnoSync({ hostId: hostIdRef.current, state: next });
+        }
+        return next;
+      });
+    },
+    [opponentMode, sendUnoSync],
+  );
+
   const startFreshMatch = useCallback(() => {
+    setOpponentMode("bot");
+    setMySeat(0);
+    setHostId(null);
     const next = UnoRules.createMatch(buildMatchPlayers(botCount, difficulty));
     lastSeqRef.current = -1;
     setPendingWildCard(null);
@@ -124,14 +184,31 @@ export default function UnoScreen() {
     setScreen("table");
   }, [botCount, difficulty]);
 
+  const startPartnerMatch = useCallback(() => {
+    setOpponentMode("partner");
+    setMySeat(0);
+    setHostId(userId);
+    const configs: UnoPlayerConfig[] = [
+      { id: userId ?? "p1", name: myName, avatar: "😎", isBot: false },
+      { id: "partner", name: partnerName, avatar: "💜", isBot: false },
+    ];
+    const next = UnoRules.createMatch(configs);
+    lastSeqRef.current = -1;
+    setPendingWildCard(null);
+    setGame(next);
+    setDealKey((k) => k + 1);
+    setScreen("table");
+    sendUnoSync({ hostId: userId, state: next });
+  }, [myName, partnerName, sendUnoSync, userId]);
+
   const handleNextRound = useCallback(() => {
-    setGame((prev) => (prev ? UnoRules.startNextRound(prev) : prev));
+    applyAndSync((prev) => UnoRules.startNextRound(prev));
     setPendingWildCard(null);
     setDealKey((k) => k + 1);
-  }, []);
+  }, [applyAndSync]);
 
   // Pulse LAST CARD button when human is at 1-2 cards and has not called it yet.
-  const human = game?.players[0];
+  const human = game?.players[mySeat];
   const needsLastCardPulse = Boolean(
     game?.phase === "playing" && human && human.hand.length <= 2 && !human.calledLastCard
   );
@@ -273,19 +350,19 @@ export default function UnoScreen() {
 
   useEffect(() => {
     if (!timerEnabled || screen !== "table" || !game || game.phase !== "playing") return;
-    if (turnLeftMs > 0 || game.currentTurn !== 0) return;
+    if (turnLeftMs > 0 || game.currentTurn !== mySeat) return;
 
     setPendingWildCard(null);
     if (game.awaitingOpeningWild) {
-      setGame((prev) => (prev ? UnoRules.resolveOpeningWild(prev, 0, "red") : prev));
+      applyAndSync((prev) => UnoRules.resolveOpeningWild(prev, mySeat, "red"));
       return;
     }
     if (game.drawnPlayableCardId) {
-      setGame((prev) => (prev ? UnoRules.passAfterDraw(prev, 0) : prev));
+      applyAndSync((prev) => UnoRules.passAfterDraw(prev, mySeat));
       return;
     }
-    setGame((prev) => (prev ? UnoRules.drawOne(prev, 0) : prev));
-  }, [game, screen, timerEnabled, turnLeftMs]);
+    applyAndSync((prev) => UnoRules.drawOne(prev, mySeat));
+  }, [applyAndSync, game, mySeat, screen, timerEnabled, turnLeftMs]);
 
   // Bot turn scheduler.
   useEffect(() => {
@@ -340,43 +417,43 @@ export default function UnoScreen() {
 
   const handlePlayHumanCard = useCallback(
     (card: UnoCard) => {
-      if (!game || game.phase !== "playing" || game.currentTurn !== 0 || game.awaitingOpeningWild) {
+      if (!game || game.phase !== "playing" || game.currentTurn !== mySeat || game.awaitingOpeningWild) {
         return;
       }
       if (card.color === "wild") {
         setPendingWildCard(card);
         return;
       }
-      setGame((prev) => (prev ? UnoRules.playCard(prev, 0, card.id) : prev));
+      applyAndSync((prev) => UnoRules.playCard(prev, mySeat, card.id));
     },
-    [game]
+    [applyAndSync, game, mySeat]
   );
 
   const handlePickColor = useCallback(
     (color: UnoColor) => {
       if (!game) return;
-      if (game.awaitingOpeningWild && game.currentTurn === 0) {
-        setGame((prev) => (prev ? UnoRules.resolveOpeningWild(prev, 0, color) : prev));
+      if (game.awaitingOpeningWild && game.currentTurn === mySeat) {
+        applyAndSync((prev) => UnoRules.resolveOpeningWild(prev, mySeat, color));
         return;
       }
       if (pendingWildCard) {
         const cardId = pendingWildCard.id;
         setPendingWildCard(null);
-        setGame((prev) => (prev ? UnoRules.playCard(prev, 0, cardId, color) : prev));
+        applyAndSync((prev) => UnoRules.playCard(prev, mySeat, cardId, color));
       }
     },
-    [game, pendingWildCard]
+    [applyAndSync, game, mySeat, pendingWildCard]
   );
 
   const handleDrawTap = useCallback(() => {
-    if (!game || game.phase !== "playing" || game.currentTurn !== 0) return;
+    if (!game || game.phase !== "playing" || game.currentTurn !== mySeat) return;
     if (game.awaitingOpeningWild || game.drawnPlayableCardId) return;
-    setGame((prev) => (prev ? UnoRules.drawOne(prev, 0) : prev));
-  }, [game]);
+    applyAndSync((prev) => UnoRules.drawOne(prev, mySeat));
+  }, [applyAndSync, game, mySeat]);
 
   const topCard = game ? game.discardPile[game.discardPile.length - 1] : undefined;
   const isMyTurn = Boolean(
-    game && game.phase === "playing" && game.currentTurn === 0 && !game.awaitingOpeningWild
+    game && game.phase === "playing" && game.currentTurn === mySeat && !game.awaitingOpeningWild
   );
 
   const lastRoundSavedRef = useRef(0);
@@ -385,8 +462,8 @@ export default function UnoScreen() {
     if (!game || (game.phase !== "roundEnd" && game.phase !== "matchEnd")) return;
     if (lastRoundSavedRef.current === game.roundNumber) return;
     lastRoundSavedRef.current = game.roundNumber;
-    const won = game.roundWinnerIndex === 0 || game.matchWinnerIndex === 0;
-    const score = game.players[0]?.score ?? 0;
+    const won = game.roundWinnerIndex === mySeat || game.matchWinnerIndex === mySeat;
+    const score = game.players[mySeat]?.score ?? 0;
     void recordArcadeMatch({ game: "uno", won, score }).catch(() => {});
   }, [game]);
 
@@ -448,10 +525,10 @@ export default function UnoScreen() {
           <UnoModeScreen
             botCount={botCount}
             difficulty={difficulty}
-            stubNotice={stubNotice}
+            partnerLabel={home?.bunker ? partnerName : null}
             onSelectBotCount={setBotCount}
             onSelectDifficulty={setDifficulty}
-            onSelectPassPlay={() => setStubNotice(true)}
+            onStartPartnerMatch={startPartnerMatch}
             onStartMatch={startFreshMatch}
             onBack={() => setScreen("home")}
           />
@@ -506,16 +583,16 @@ export default function UnoScreen() {
 
             {/* Opponents Row / Seats */}
             <View className="flex-row flex-wrap items-start justify-center gap-2.5 pt-2">
-              {game.players.slice(1).map((bot, offset) => {
-                const seatIdx = offset + 1;
+              {game.players.map((opp, seatIdx) => {
+                if (seatIdx === mySeat) return null;
                 return (
                   <OpponentPod
-                    key={bot.id}
-                    player={bot}
+                    key={opp.id}
+                    player={opp}
                     active={game.phase === "playing" && game.currentTurn === seatIdx}
                     timerFrac={game.currentTurn === seatIdx ? timerFrac : 0}
                     vulnerable={game.vulnerableLastCardIndex === seatIdx}
-                    onCatch={() => setGame((prev) => (prev ? UnoRules.catchLastCard(prev, 0) : prev))}
+                    onCatch={() => applyAndSync((prev) => UnoRules.catchLastCard(prev, mySeat))}
                   />
                 );
               })}
@@ -610,7 +687,7 @@ export default function UnoScreen() {
                       color={PALETTE.blue}
                       bottomColor={PALETTE.blueDark}
                       small
-                      onPress={() => setGame((prev) => (prev ? UnoRules.passAfterDraw(prev, 0) : prev))}
+                      onPress={() => applyAndSync((prev) => UnoRules.passAfterDraw(prev, mySeat))}
                     />
                   ) : null}
 
@@ -621,7 +698,7 @@ export default function UnoScreen() {
                       bottomColor={needsLastCardPulse ? PALETTE.redDark : human.calledLastCard ? PALETTE.greenDark : "#16204A"}
                       small
                       disabled={!human || human.hand.length > 2 || human.calledLastCard}
-                      onPress={() => setGame((prev) => (prev ? UnoRules.callLastCard(prev, 0) : prev))}
+                      onPress={() => applyAndSync((prev) => UnoRules.callLastCard(prev, mySeat))}
                     />
                   </Animated.View>
                 </View>
@@ -669,7 +746,7 @@ export default function UnoScreen() {
       />
 
       <RadialColorPicker
-        visible={Boolean(pendingWildCard || (game?.awaitingOpeningWild && game.currentTurn === 0))}
+        visible={Boolean(pendingWildCard || (game?.awaitingOpeningWild && game.currentTurn === mySeat))}
         onSelect={handlePickColor}
       />
 
@@ -677,7 +754,7 @@ export default function UnoScreen() {
         <RoundEndModal
           state={game}
           onNextRound={handleNextRound}
-          onPlayAgain={startFreshMatch}
+          onPlayAgain={opponentMode === "partner" ? startPartnerMatch : startFreshMatch}
           onHome={() => {
             setGame(null);
             setScreen("home");

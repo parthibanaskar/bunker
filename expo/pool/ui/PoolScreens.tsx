@@ -123,23 +123,23 @@ export function PoolHomeScreen({
   );
 }
 
-/** Screen 2: Mode Select screen (vs Bot Easy/Medium/Hard, Pass & Play stubbed). */
+/** Screen 2: Mode Select screen (vs Bot Easy/Medium/Hard, or 2P Synced Online with Partner). */
 export function PoolModeScreen({
   difficulty,
   aimGuide,
-  stubNotice,
+  partnerLabel,
   onSelectDifficulty,
   onSelectGuide,
-  onStubPassPlay,
+  onStartPartnerMatch,
   onStart,
   onBack,
 }: {
   difficulty: PoolBotDifficulty;
   aimGuide: AimGuideLevel;
-  stubNotice: boolean;
+  partnerLabel: string | null;
   onSelectDifficulty: (d: PoolBotDifficulty) => void;
   onSelectGuide: (g: AimGuideLevel) => void;
-  onStubPassPlay: () => void;
+  onStartPartnerMatch: () => void;
   onStart: () => void;
   onBack: () => void;
 }) {
@@ -223,23 +223,25 @@ export function PoolModeScreen({
         </View>
 
         <Pressable
-          onPress={onStubPassPlay}
-          className="flex-row items-center justify-between rounded-[16px] px-4 py-3"
+          onPress={onStartPartnerMatch}
+          className="flex-row items-center justify-between rounded-[16px] px-4 py-3 active:opacity-85"
           style={{
             backgroundColor: POOL_PALETTE.panel,
-            borderWidth: 1,
-            borderColor: stubNotice ? POOL_PALETTE.accent : "rgba(255,255,255,0.12)",
+            borderWidth: 1.5,
+            borderColor: "#2ED47A",
           }}
         >
-          <View>
+          <View className="flex-1 min-w-0 pr-2">
             <Text style={{ fontFamily: POOL_FONTS.heading, fontSize: 16, fontWeight: "700", color: "#FFFFFF" }}>
-              PASS &amp; PLAY
+              PLAY WITH {partnerLabel ? partnerLabel.toUpperCase() : "PARTNER"}
             </Text>
             <Text style={{ fontFamily: POOL_FONTS.body, fontSize: 11, color: POOL_PALETTE.muted }}>
-              {stubNotice ? "Stubbed for next update — play vs Bot now!" : "Two players on one device"}
+              Live 2-player synced match on both phones
             </Text>
           </View>
-          <Text style={{ fontFamily: POOL_FONTS.heading, fontSize: 12, color: POOL_PALETTE.accent }}>STUBBED</Text>
+          <Text style={{ fontFamily: POOL_FONTS.heading, fontSize: 12, fontWeight: "800", color: "#2ED47A" }}>
+            2P ONLINE
+          </Text>
         </Pressable>
       </View>
 

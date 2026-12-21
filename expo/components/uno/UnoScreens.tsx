@@ -179,23 +179,23 @@ export function UnoHomeScreen({
   );
 }
 
-/** Screen 2: Game Mode picker (Play vs 1-3 Bots with difficulty, Pass-and-Play stubbed). */
+/** Screen 2: Game Mode picker (Play vs 1-3 Bots with difficulty, or 2P Synced Online with Partner). */
 export function UnoModeScreen({
   botCount,
   difficulty,
-  stubNotice,
+  partnerLabel,
   onSelectBotCount,
   onSelectDifficulty,
-  onSelectPassPlay,
+  onStartPartnerMatch,
   onStartMatch,
   onBack,
 }: {
   botCount: 1 | 2 | 3;
   difficulty: BotDifficulty;
-  stubNotice: boolean;
+  partnerLabel: string | null;
   onSelectBotCount: (count: 1 | 2 | 3) => void;
   onSelectDifficulty: (d: BotDifficulty) => void;
-  onSelectPassPlay: () => void;
+  onStartPartnerMatch: () => void;
   onStartMatch: () => void;
   onBack: () => void;
 }) {
@@ -308,25 +308,25 @@ export function UnoModeScreen({
         </View>
 
         <Pressable
-          onPress={onSelectPassPlay}
+          onPress={onStartPartnerMatch}
           className="flex-row items-center justify-between rounded-[20px] px-4 py-3.5 active:scale-[0.98]"
           style={{
             backgroundColor: PALETTE.panel,
             borderWidth: 1.5,
-            borderColor: stubNotice ? PALETTE.yellow : "rgba(255,255,255,0.12)",
+            borderColor: PALETTE.green,
           }}
         >
-          <View>
+          <View className="flex-1 min-w-0 pr-2">
             <Text style={{ fontFamily: FONT_HEADING, fontSize: 15, fontWeight: "800", color: "#FFFFFF" }}>
-              Pass & Play
+              Play With {partnerLabel ?? "Partner"}
             </Text>
-            <Text style={{ fontFamily: FONT_BODY, fontSize: 11, color: "rgba(255,255,255,0.7)" }}>
-              {stubNotice ? "Stubbed for next update — play vs Bots today!" : "Local handoff mode on one phone"}
+            <Text style={{ fontFamily: FONT_BODY, fontSize: 11, color: "rgba(255,255,255,0.75)" }}>
+              Live 2-player synced match on both phones
             </Text>
           </View>
-          <View className="rounded-full px-2.5 py-1" style={{ backgroundColor: "rgba(255, 201, 60, 0.2)" }}>
-            <Text style={{ fontFamily: FONT_HEADING, fontSize: 11, fontWeight: "800", color: PALETTE.yellow }}>
-              SOON
+          <View className="rounded-full px-3 py-1" style={{ backgroundColor: "rgba(46, 212, 122, 0.22)" }}>
+            <Text style={{ fontFamily: FONT_HEADING, fontSize: 11, fontWeight: "800", color: PALETTE.green }}>
+              2P ONLINE
             </Text>
           </View>
         </Pressable>

@@ -61,10 +61,22 @@ function snapshotParticles(items: readonly CarromParticle[]): RenderSnap["partic
   return out;
 }
 
+export interface CarromRemoteFlick {
+  seq: number;
+  angle: number;
+  power: number;
+  pieces: SimCarromPiece[];
+  match: CarromMatchState;
+}
+
 export function CarromBoardGame({
   mode,
   difficulty,
   aimGuide,
+  p2IsBot = true,
+  mySeat = 0,
+  incomingFlick = null,
+  onBroadcastFlick,
   soundEnabled,
   musicEnabled,
   hapticsEnabled,
@@ -77,6 +89,10 @@ export function CarromBoardGame({
   mode: CarromMode;
   difficulty: CarromBotDifficulty;
   aimGuide: CarromGuideLevel;
+  p2IsBot?: boolean;
+  mySeat?: number;
+  incomingFlick?: CarromRemoteFlick | null;
+  onBroadcastFlick?: (flick: Omit<CarromRemoteFlick, "seq">) => void;
   soundEnabled: boolean;
   musicEnabled: boolean;
   hapticsEnabled: boolean;
@@ -90,7 +106,9 @@ export function CarromBoardGame({
   const pockets = useMemo(() => createCarromPockets(), []);
   const fxRef = useRef(new CarromParticlePool(120));
   const simRef = useRef<SimCarromPiece[]>(toSimCarromPieces(createInitialCarromBoard()));
-  const matchRef = useRef<CarromMatchState>(createCarromMatchState({ mode }));
+  const matchRef = useRef<CarromMatchState>(
+    createCarromMatchState({ mode, p2IsBot, p3IsBot: p2IsBot, p4IsBot: p2IsBot }),
+  );
   const pocketedTurnRef = useRef<CarromPieceKind[]>([]);
   const eventsRef = useRef<CarromSimEvent[]>([]);
   const accumRef = useRef(0);
@@ -140,7 +158,7 @@ export function CarromBoardGame({
 
   // Full match reset (board 1).
   useEffect(() => {
-    const freshMatch = createCarromMatchState({ mode });
+    const freshMatch = createCarromMatchState({ mode, p2IsBot, p3IsBot: p2IsBot, p4IsBot: p2IsBot });
     const freshBoard = toSimCarromPieces(createInitialCarromBoard(), cfgRef.current);
     const spot = findOpenBaselineSpot(freshBoard, freshMatch.players[0]!.seatSide, 0);
     const striker = freshBoard.find((p) => p.kind === "striker");
@@ -316,11 +334,24 @@ export function CarromBoardGame({
   }, [commit, onMatchStateChange, paused, pockets]);
 
   const executeFlick = useCallback(
-    (angle: number, power01: number) => {
+    (angle: number, power01: number, isRemote = false) => {
       if (anyCarromPieceMoving(simRef.current) || matchRef.current.phase !== "playing") return;
       const striker = simRef.current.find((p) => p.kind === "striker");
       if (!striker || striker.pocketed) return;
       if (!isStrikerPlacementValid(simRef.current, striker.x, striker.y)) return;
+
+      if (!isRemote && !p2IsBot && onBroadcastFlick) {
+        onBroadcastFlick({
+          angle,
+          power: power01,
+          pieces: simRef.current.map((p) => ({ ...p })),
+          match: {
+            ...matchRef.current,
+            teamScores: { ...matchRef.current.teamScores },
+            pocketedCounts: { ...matchRef.current.pocketedCounts },
+          },
+        });
+      }
 
       pocketedTurnRef.current = [];
       const spd = flickCarromStriker(simRef.current, angle, power01, cfgRef.current);
@@ -330,8 +361,23 @@ export function CarromBoardGame({
       playCarromSfx("flick", power01, soundRef.current, hapticsRef.current);
       commit(true);
     },
-    [commit],
+    [commit, onBroadcastFlick, p2IsBot],
   );
+
+  // Apply remote partner flick in 2P online mode.
+  const lastRemoteSeqRef = useRef(0);
+  useEffect(() => {
+    if (!incomingFlick || incomingFlick.seq === lastRemoteSeqRef.current) return;
+    lastRemoteSeqRef.current = incomingFlick.seq;
+    simRef.current = incomingFlick.pieces.map((p) => ({ ...p }));
+    matchRef.current = {
+      ...incomingFlick.match,
+      teamScores: { ...incomingFlick.match.teamScores },
+      pocketedCounts: { ...incomingFlick.match.pocketedCounts },
+    };
+    setAimAngle(incomingFlick.angle);
+    executeFlick(incomingFlick.angle, incomingFlick.power, true);
+  }, [executeFlick, incomingFlick]);
 
   // Bot turn scheduler (1.2s visible placement + slingshot flick).
   useEffect(() => {
@@ -363,10 +409,10 @@ export function CarromBoardGame({
     return () => clearTimeout(id);
   }, [commit, difficulty, executeFlick, paused, pockets, snap.match.currentTurn, snap.match.phase, snap.match.players, snap.moving]);
 
-  // Turn countdown timer for human.
+  // Turn countdown timer for local player.
   useEffect(() => {
     const activeSeat = snap.match.players[snap.match.currentTurn];
-    if (paused || snap.moving || snap.match.phase !== "playing" || activeSeat?.isBot) return;
+    if (paused || snap.moving || snap.match.phase !== "playing" || activeSeat?.isBot || snap.match.currentTurn !== mySeat) return;
     const id = setInterval(() => {
       setTimerSec((prev) => {
         if (prev <= 1) {
@@ -377,13 +423,13 @@ export function CarromBoardGame({
       });
     }, 1000);
     return () => clearInterval(id);
-  }, [aimAngle, executeFlick, paused, snap.match.currentTurn, snap.match.phase, snap.match.players, snap.moving]);
+  }, [aimAngle, executeFlick, mySeat, paused, snap.match.currentTurn, snap.match.phase, snap.match.players, snap.moving]);
 
   const { size, center } = CARROM_BOARD_SPEC;
   const boardPx = Math.max(250, Math.min(win.width - 68, win.height - 235, 520));
 
   const activeSeat = snap.match.players[snap.match.currentTurn]!;
-  const isMyTurn = snap.match.phase === "playing" && !activeSeat.isBot && !snap.moving;
+  const isMyTurn = snap.match.phase === "playing" && !activeSeat.isBot && snap.match.currentTurn === mySeat && !snap.moving;
   const striker = snap.pieces.find((p) => p.kind === "striker");
   const strikerValid = striker ? isStrikerPlacementValid(snap.pieces, striker.x, striker.y) : true;
 

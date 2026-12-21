@@ -134,27 +134,27 @@ export function CarromHomeScreen({
   );
 }
 
-/** Screen 2: Mode Select (Singles/Doubles, vs Bot difficulty, Aim Guide, Pass & Play stubbed). */
+/** Screen 2: Mode Select (Singles/Doubles, vs Bot difficulty, Aim Guide, or 2P Synced Online with Partner). */
 export function CarromModeScreen({
   mode,
   difficulty,
   aimGuide,
-  stubNotice,
+  partnerLabel,
   onSelectMode,
   onSelectDifficulty,
   onSelectGuide,
-  onStubPassPlay,
+  onStartPartnerMatch,
   onStart,
   onBack,
 }: {
   mode: CarromMode;
   difficulty: CarromBotDifficulty;
   aimGuide: CarromGuideLevel;
-  stubNotice: boolean;
+  partnerLabel: string | null;
   onSelectMode: (m: CarromMode) => void;
   onSelectDifficulty: (d: CarromBotDifficulty) => void;
   onSelectGuide: (g: CarromGuideLevel) => void;
-  onStubPassPlay: () => void;
+  onStartPartnerMatch: () => void;
   onStart: () => void;
   onBack: () => void;
 }) {
@@ -268,23 +268,25 @@ export function CarromModeScreen({
         </View>
 
         <Pressable
-          onPress={onStubPassPlay}
-          className="flex-row items-center justify-between rounded-[16px] px-4 py-3"
+          onPress={onStartPartnerMatch}
+          className="flex-row items-center justify-between rounded-[16px] px-4 py-3 active:opacity-85"
           style={{
             backgroundColor: CARROM_PALETTE.panel,
-            borderWidth: 1,
-            borderColor: stubNotice ? CARROM_PALETTE.accent : "rgba(255,255,255,0.12)",
+            borderWidth: 1.5,
+            borderColor: "#2ED47A",
           }}
         >
-          <View>
+          <View className="flex-1 min-w-0 pr-2">
             <Text style={{ fontFamily: CARROM_FONTS.heading, fontSize: 15, fontWeight: "700", color: "#FFFFFF" }}>
-              PASS &amp; PLAY
+              PLAY WITH {partnerLabel ? partnerLabel.toUpperCase() : "PARTNER"}
             </Text>
             <Text style={{ fontFamily: CARROM_FONTS.body, fontSize: 11, color: CARROM_PALETTE.muted }}>
-              {stubNotice ? "Stubbed for next update — play vs Bots today!" : "Local turn handoff"}
+              Live 2-player synced match on both phones
             </Text>
           </View>
-          <Text style={{ fontFamily: CARROM_FONTS.heading, fontSize: 12, color: CARROM_PALETTE.accent }}>STUBBED</Text>
+          <Text style={{ fontFamily: CARROM_FONTS.heading, fontSize: 12, fontWeight: "800", color: "#2ED47A" }}>
+            2P ONLINE
+          </Text>
         </Pressable>
       </View>
 
