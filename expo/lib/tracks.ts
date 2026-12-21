@@ -13,10 +13,13 @@ export function trackById(id: string): Track {
 
 export const ambientSounds = [
   { id: "rain", title: "Rain", vibe: "Soft drizzle", emoji: "🌧️", sf: "cloud.rain", android: "rainy", audio: require("../assets/audio/rain.mp3") },
-  { id: "waves", title: "Waves", vibe: "Calm tide", emoji: "🌊", sf: "water.waves", android: "waves", audio: require("../assets/audio/waves.mp3") },
-  { id: "wind", title: "Wind", vibe: "Evening breeze", emoji: "🍃", sf: "wind", android: "air", audio: require("../assets/audio/wind.mp3") },
-  { id: "grasshopper", title: "Grasshoppers", vibe: "Night meadow", emoji: "🦗", sf: "waveform", android: "graphic_eq", audio: require("../assets/audio/grasshopper.mp3") },
   { id: "fire", title: "Fireplace", vibe: "Warm crackle", emoji: "🔥", sf: "waveform", android: "graphic_eq", audio: require("../assets/audio/fire.mp3") },
+  { id: "waves", title: "Ocean", vibe: "Calm tide", emoji: "🌊", sf: "water.waves", android: "waves", audio: require("../assets/audio/waves.mp3") },
+  { id: "thunder", title: "Thunder", vibe: "Distant storm", emoji: "⛈️", sf: "cloud.bolt", android: "thunderstorm", audio: require("../assets/audio/thunder.wav") },
+  { id: "cafe", title: "Café", vibe: "Coffee shop hum", emoji: "☕", sf: "cup.and.saucer", android: "local_cafe", audio: require("../assets/audio/cafe.wav") },
+  { id: "brown_noise", title: "Brown Noise", vibe: "Deep focus", emoji: "🤎", sf: "waveform", android: "graphic_eq", audio: require("../assets/audio/brown_noise.wav") },
+  { id: "pink_noise", title: "Pink Noise", vibe: "Soft balance", emoji: "🩷", sf: "waveform", android: "graphic_eq", audio: require("../assets/audio/pink_noise.wav") },
+  { id: "keyboard", title: "Keyboard", vibe: "Gentle typing", emoji: "⌨️", sf: "keyboard", android: "keyboard", audio: require("../assets/audio/keyboard.wav") },
 ] as const;
 
 export const AMBIENT_LEVELS: readonly number[] = [0, 0.34, 0.67, 1];
