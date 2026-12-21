@@ -1,4 +1,4 @@
-import { audio } from "@/lib/audio";
+import { playPooledSfx } from "@/lib/game-sfx";
 import { impact, success, tick } from "@/lib/haptics";
 
 export type CarromSfxKind =
@@ -36,16 +36,10 @@ export function playCarromSfx(
     else if (kind === "flick" || kind === "pocketDrop" || kind === "foul") impact();
     else if (kind === "tap") tick();
   }
-  if (!soundEnabled || !audio) return;
+  if (!soundEnabled) return;
   const src = assetFor(kind);
   if (src === null) return;
-  try {
-    const p = audio.createAudioPlayer(src);
-    p.volume = Math.max(0.14, Math.min(1, strength));
-    p.play();
-  } catch {
-    // Ignore native audio failure.
-  }
+  playPooledSfx(src, strength, 55);
 }
 
 export function setCarromAmbient(_enabled: boolean): void {

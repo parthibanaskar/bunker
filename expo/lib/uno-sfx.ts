@@ -1,4 +1,4 @@
-import { audio } from "@/lib/audio";
+import { playPooledSfx } from "@/lib/game-sfx";
 import { impact, success, tick } from "@/lib/haptics";
 
 export type UnoSoundName =
@@ -23,13 +23,8 @@ export function playUnoSound(name: UnoSoundName, soundEnabled: boolean, hapticsE
     else if (name === "penalty" || name === "caught" || name === "skip" || name === "wild") impact();
     else tick();
   }
-  if (!soundEnabled || !audio) return;
-  try {
-    if (typeof CARD_MP3 === "number" || typeof CARD_MP3 === "string") {
-      const p = audio.createAudioPlayer(CARD_MP3);
-      p.play();
-    }
-  } catch {
-    // Ignore playback errors.
+  if (!soundEnabled) return;
+  if (typeof CARD_MP3 === "number" || typeof CARD_MP3 === "string") {
+    playPooledSfx(CARD_MP3, 0.85, 45);
   }
 }

@@ -1,4 +1,4 @@
-import { audio } from "@/lib/audio";
+import { playPooledSfx } from "@/lib/game-sfx";
 import { impact, success, tick } from "@/lib/haptics";
 
 export type PoolSfxKind =
@@ -38,16 +38,10 @@ export function playPoolSfx(
     else if (kind === "cueStrike" || kind === "pocketDrop" || kind === "foul") impact();
     else if (kind === "tap" || kind === "chalk") tick();
   }
-  if (!soundEnabled || !audio || kind === "rollHum") return;
+  if (!soundEnabled || kind === "rollHum") return;
   const src = pickAsset(kind);
   if (src === null) return;
-  try {
-    const player = audio.createAudioPlayer(src);
-    player.volume = Math.max(0.12, Math.min(1, strength));
-    player.play();
-  } catch {
-    // Ignore native playback errors.
-  }
+  playPooledSfx(src, strength, 55);
 }
 
 export function setPoolAmbient(_enabled: boolean): void {
