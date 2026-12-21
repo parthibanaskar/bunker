@@ -24,6 +24,7 @@ import { stopPianoMusic } from "@/lib/piano-music";
 
 const SESSION_KEY = "bunker.jam.session.v1";
 const PLAYLISTS_KEY = "bunker.jam.playlists.v1";
+const SESSION_KEEPALIVE_AUDIO: unknown = require("../assets/audio/hum.mp3");
 
 type SyncPatch = {
   jam?: JamState | null;
@@ -82,6 +83,8 @@ export function JamSessionProvider({ children }: { children: ReactNode }) {
   const offsetRef = useRef(clockOffsetMs);
   offsetRef.current = clockOffsetMs;
   const embedErrorRef = useRef<() => void>(() => {});
+  const lockPlayerRef = useRef<ReturnType<NonNullable<typeof audio>["createAudioPlayer"]> | null>(null);
+  const lockLastPlayingRef = useRef<boolean>(false);
 
   const registerEmbedError = useCallback((fn: () => void) => {
     embedErrorRef.current = fn;
@@ -119,6 +122,94 @@ export function JamSessionProvider({ children }: { children: ReactNode }) {
       })
       .catch(() => {});
   }, [applyAudioSessionMode]);
+
+  // Android Notification Shade / Lock-Screen Media Controls while inSession is active.
+  useEffect(() => {
+    if (!audio) return;
+    const teardownLockPlayer = () => {
+      const p = lockPlayerRef.current;
+      if (!p) return;
+      lockPlayerRef.current = null;
+      try {
+        p.clearLockScreenControls();
+        p.pause();
+        p.remove();
+      } catch {
+        // Ignore teardown errors.
+      }
+    };
+
+    if (!inSession || !jam) {
+      teardownLockPlayer();
+      return;
+    }
+
+    const metadata = {
+      title: jam.title,
+      artist: jam.artist,
+      albumTitle: partnerInSession ? "BUNKER Session • Both Live" : "BUNKER Session",
+      ...(jam.thumbnail ? { artworkUrl: jam.thumbnail } : {}),
+    };
+
+    try {
+      if (!lockPlayerRef.current && (typeof SESSION_KEEPALIVE_AUDIO === "number" || typeof SESSION_KEEPALIVE_AUDIO === "string")) {
+        const p = audio.createAudioPlayer(SESSION_KEEPALIVE_AUDIO);
+        p.loop = true;
+        p.volume = 0.001;
+        lockPlayerRef.current = p;
+        p.setActiveForLockScreen(true, metadata, { showSeekForward: true, showSeekBackward: true });
+        lockLastPlayingRef.current = jam.isPlaying;
+        p.addListener("playbackStatusUpdate", (status) => {
+          if (typeof status.playing === "boolean" && status.playing !== lockLastPlayingRef.current) {
+            lockLastPlayingRef.current = status.playing;
+            const cur = jamRef.current;
+            if (cur && cur.isPlaying !== status.playing) {
+              const posMs = Math.round(liveJamSeconds(cur, Date.now() + offsetRef.current) * 1000);
+              syncAll({
+                jam: {
+                  ...cur,
+                  isPlaying: status.playing,
+                  positionMs: posMs,
+                  updatedAtMs: Date.now() + offsetRef.current,
+                  byPartner: false,
+                },
+              });
+            }
+          }
+        });
+      } else if (lockPlayerRef.current) {
+        lockPlayerRef.current.updateLockScreenMetadata(metadata);
+      }
+
+      if (lockPlayerRef.current) {
+        lockLastPlayingRef.current = jam.isPlaying;
+        if (jam.isPlaying) lockPlayerRef.current.play();
+        else lockPlayerRef.current.pause();
+      }
+    } catch {
+      // Ignore if native lock-screen controls are unavailable on this build.
+    }
+
+    return () => {
+      if (!inSessionRef.current) teardownLockPlayer();
+    };
+  }, [inSession, jam, partnerInSession, syncAll]);
+
+  useEffect(() => {
+    return () => {
+      const p = lockPlayerRef.current;
+      if (p) {
+        try {
+          p.clearLockScreenControls();
+          p.pause();
+          p.remove();
+        } catch {
+          // Ignore cleanup errors.
+        }
+        lockPlayerRef.current = null;
+      }
+    };
+  }, []);
 
   // Persistent real-time bunker jam sync across the entire app (all tabs, games, and background).
   useEffect(() => {
