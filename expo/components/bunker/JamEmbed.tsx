@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Linking, Pressable, View } from "react-native";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 
@@ -95,6 +95,7 @@ export function JamEmbed({
   const lastSyncedPosRef = useRef<number>(jam.positionMs);
   const prevTrackRef = useRef<string>(`${jam.provider}:${jam.id}`);
   const prevPlayingRef = useRef<boolean>(jam.isPlaying);
+  const [spotifyConnectNote, setSpotifyConnectNote] = useState<string | null>(null);
 
   useEffect(() => {
     const trackKey = `${jam.provider}:${jam.id}`;
@@ -126,7 +127,10 @@ export function JamEmbed({
 
   // Sync Spotify Premium playback via Spotify Connect Web API when a Spotify app device is active.
   useEffect(() => {
-    if (jam.provider !== "spotify" || !spotifyConnected) return;
+    if (jam.provider !== "spotify" || !spotifyConnected) {
+      setSpotifyConnectNote(null);
+      return;
+    }
     let cancelled = false;
     void getSpotifyToken().then(async (token) => {
       if (!token || cancelled) return;
@@ -148,8 +152,14 @@ export function JamEmbed({
         ...(body ? { body } : {}),
       }).catch(() => null);
 
+      if (cancelled) return;
+      if (res && res.ok) {
+        setSpotifyConnectNote(jam.isPlaying ? "Streaming full track via Spotify App ✓" : "Paused on Spotify App");
+        return;
+      }
+
       // If no default active device, find the user's phone/active Spotify device and target it explicitly.
-      if (res && res.status === 404 && jam.isPlaying && !cancelled) {
+      if (res && res.status === 404 && jam.isPlaying) {
         const devRes = await fetch("https://api.spotify.com/v1/me/player/devices", {
           headers: { Authorization: `Bearer ${token}` },
         }).catch(() => null);
@@ -160,15 +170,27 @@ export function JamEmbed({
         const devId =
           typeof firstDev === "object" && firstDev !== null ? Reflect.get(firstDev, "id") : null;
         if (typeof devId === "string" && devId) {
-          await fetch(`${endpoint}?device_id=${encodeURIComponent(devId)}`, {
+          const retry = await fetch(`${endpoint}?device_id=${encodeURIComponent(devId)}`, {
             method: "PUT",
             headers: {
               Authorization: `Bearer ${token}`,
               "Content-Type": "application/json",
             },
             body,
-          }).catch(() => {});
+          }).catch(() => null);
+          if (!cancelled && retry && retry.ok) {
+            setSpotifyConnectNote("Streaming full track via Spotify App ✓");
+            return;
+          }
         }
+        if (!cancelled) {
+          setSpotifyConnectNote("Open Spotify app once to wake Premium Connect, or tap Play Full Audio below.");
+        }
+        return;
+      }
+
+      if (res && res.status === 403 && !cancelled) {
+        setSpotifyConnectNote("Spotify returned 403: add both Spotify emails in Dashboard → User Management.");
       }
     });
     return () => {
@@ -333,7 +355,17 @@ export function JamEmbed({
         >
           <Text className="text-[12px] font-medium text-foreground">Open in Spotify</Text>
         </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          onPress={onEmbedError}
+          className="rounded-full bg-secondary/75 px-3.5 py-2 active:opacity-80"
+        >
+          <Text className="text-[12px] font-semibold text-accent">▶ Play Full Audio</Text>
+        </Pressable>
       </View>
+      {spotifyConnectNote ? (
+        <Text className="text-center text-[11px] text-foreground/75">{spotifyConnectNote}</Text>
+      ) : null}
     </View>
   );
 }
