@@ -6,14 +6,16 @@ export interface MoodTagInfo {
 }
 
 export const MOOD_TAGS: readonly MoodTagInfo[] = [
-  { id: "warm", emoji: "🕯️", label: "Cozy", color: "#fb7185" },
-  { id: "happy", emoji: "☀️", label: "Golden", color: "#fbbf24" },
-  { id: "calm", emoji: "🌊", label: "Calm", color: "#2dd4bf" },
-  { id: "missing", emoji: "🌙", label: "Missing U", color: "#a78bfa" },
+  { id: "happy", emoji: "😄", label: "Happy", color: "#fbbf24" },
+  { id: "warm", emoji: "🥰", label: "Loved", color: "#fb7185" },
+  { id: "calm", emoji: "😌", label: "Calm", color: "#2dd4bf" },
+  { id: "missing", emoji: "🥺", label: "Missing You", color: "#a78bfa" },
   { id: "grateful", emoji: "🤍", label: "Grateful", color: "#f472b6" },
-  { id: "dreamy", emoji: "✨", label: "Dreamy", color: "#818cf8" },
-  { id: "rainy", emoji: "🌧️", label: "Rainy", color: "#60a5fa" },
-  { id: "playful", emoji: "🫧", label: "Playful", color: "#34d399" },
+  { id: "dreamy", emoji: "🤩", label: "Excited", color: "#818cf8" },
+  { id: "playful", emoji: "😜", label: "Playful", color: "#34d399" },
+  { id: "rainy", emoji: "😔", label: "Down / Sad", color: "#60a5fa" },
+  { id: "tired", emoji: "😴", label: "Tired", color: "#94a3b8" },
+  { id: "stressed", emoji: "😤", label: "Stressed", color: "#f97316" },
 ];
 
 export const MOOD_MAP: Readonly<Record<string, MoodTagInfo>> = Object.fromEntries(
