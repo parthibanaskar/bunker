@@ -52,7 +52,7 @@ export default function Lounge() {
 
   const loadRecent = useCallback(() => {
     listMessages()
-      .then((r) => setRecent(r.messages.slice(0, 3).reverse()))
+      .then((r) => setRecent(r.messages.slice(0, 2).toReversed()))
       .catch(() => {});
   }, []);
   useFocusEffect(loadRecent);
