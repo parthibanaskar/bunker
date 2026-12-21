@@ -4,6 +4,7 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useM
 import { getMusic, type GetMusicOutput, setMusic, type SetMusicInput } from "./api.gen";
 import { audio, audioAvailable } from "./audio";
 import { useBunker, useDoorbell } from "./bunker";
+import { useJamSession } from "./jam-session";
 import { ambientSounds, livePositionMs, trackById, tracks } from "./tracks";
 
 type MusicContext = {
@@ -28,6 +29,7 @@ type Shared = { trackId: string; isPlaying: boolean; positionMs: number; updated
 
 export function MusicProvider({ children }: { children: ReactNode }) {
   const { home, clockOffsetMs } = useBunker();
+  const { inSession } = useJamSession();
   const active = Boolean(home?.bunker);
   const [shared, setShared] = useState<Shared | null>(null);
   const [failed, setFailed] = useState(false);
@@ -80,10 +82,10 @@ export function MusicProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // Make this phone's speaker match what the bunker agreed on.
+  // Make this phone's speaker match what the bunker agreed on — only while in a Music Session.
   useEffect(() => {
     if (!audio) return;
-    if (!shared) {
+    if (!shared || !inSession) {
       player.current?.pause();
       Object.values(ambientPlayers.current).forEach((p) => p.pause());
       return;
@@ -119,7 +121,7 @@ export function MusicProvider({ children }: { children: ReactNode }) {
     } catch {
       // Sound is a nicety here; the shared state on screen stays right without it.
     }
-  }, [shared]);
+  }, [inSession, shared]);
 
   const change = useCallback(
     (patch: SetMusicInput, local: Partial<Shared>) => {

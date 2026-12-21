@@ -93,8 +93,8 @@ export default function RootLayout() {
                 <OSBridge />
                 <StatusBar style="light" />
                 <BunkerProvider>
-                  <MusicProvider>
-                    <JamSessionProvider>
+                  <JamSessionProvider>
+                    <MusicProvider>
                       <ExpandHost>
                         <ApiGate>
                           <Stack
@@ -110,8 +110,8 @@ export default function RootLayout() {
                           />
                         </ApiGate>
                       </ExpandHost>
-                    </JamSessionProvider>
-                  </MusicProvider>
+                    </MusicProvider>
+                  </JamSessionProvider>
                 </BunkerProvider>
                 <ToastHost />
               </ThemeProvider>

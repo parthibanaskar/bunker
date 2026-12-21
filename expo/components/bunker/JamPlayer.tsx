@@ -7,7 +7,6 @@ import { Display } from "@/components/bunker/Display";
 import { JamEmbed } from "@/components/bunker/JamEmbed";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
-import { supabase } from "@/integrations/supabase/client";
 import { useJamSession } from "@/lib/jam-session";
 import { ApiError } from "@/lib/api-client";
 import { searchSongs, type SearchSongsOutput } from "@/lib/api.gen";
@@ -175,7 +174,6 @@ async function performSongSearch(q: string, source: "spotify" | "youtube"): Prom
 
 type SearchSongResult = SearchSongsOutput["results"][number];
 
-const PLAYLISTS_KEY = "bunker.jam.playlists.v1";
 const HISTORY_KEY = "bunker.jam.history.v1";
 
 function makeUid(): string {
@@ -184,9 +182,7 @@ function makeUid(): string {
 
 /** Real-time synced Spotify + YouTube Music Player with Queue, History, Recommendations, and Playlists. */
 export function JamPlayer() {
-  const { session, home, clockOffsetMs } = useBunker();
-  const userId = session?.user.id ?? null;
-  const bunkerId = home?.bunker?.id ?? null;
+  const { home, clockOffsetMs } = useBunker();
   const partner = home?.bunker?.partner;
   const win = useWindowDimensions();
   const wide = win.width >= 780;
@@ -202,47 +198,38 @@ export function JamPlayer() {
 
   const {
     jam,
-    setJam,
     queue,
-    setQueue,
+    playlists,
     inSession,
     partnerInSession,
-    setPartnerInSession,
     spotifyConnected,
     setSpotifyConnected,
+    syncAll,
+    persistPlaylists,
+    togglePlay,
+    playNextInQueue,
+    playPrevOrRestart,
+    seekBy,
+    toggleLoop,
+    handleTrackEnded,
+    handlePlaybackChange,
     startSession,
     endSession,
-    registerHandlers,
+    registerEmbedError,
   } = useJamSession();
   const [history, setHistory] = useState<JamTrack[]>([]);
   const [recommendations, setRecommendations] = useState<SearchSongResult[]>([]);
-  const [playlists, setPlaylists] = useState<JamPlaylist[]>([]);
   const [activePlaylistId, setActivePlaylistId] = useState<string | null>(null);
   const [playlistName, setPlaylistName] = useState("");
 
-  const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
-  const stateRef = useRef<{ jam: JamState | null; queue: JamTrack[]; playlists: JamPlaylist[] }>({
-    jam: null,
-    queue: [],
-    playlists: [],
-  });
-  stateRef.current = { jam, queue, playlists };
   const offsetRef = useRef(clockOffsetMs);
   offsetRef.current = clockOffsetMs;
   const searchSeqRef = useRef(0);
   const triedEmbedIdsRef = useRef<Set<string>>(new Set());
   const [showAllHistory, setShowAllHistory] = useState(false);
 
-  // Load saved playlists, history, and Spotify OAuth session/callback on mount.
+  // Load saved history and Spotify OAuth session/callback on mount.
   useEffect(() => {
-    AsyncStorage.getItem(PLAYLISTS_KEY)
-      .then((raw) => {
-        if (!raw) return;
-        const parsed = JSON.parse(raw) as unknown;
-        if (Array.isArray(parsed)) setPlaylists(parsed as JamPlaylist[]);
-      })
-      .catch(() => {});
-
     AsyncStorage.getItem(HISTORY_KEY)
       .then((raw) => {
         if (!raw) return;
@@ -254,12 +241,7 @@ export function JamPlayer() {
     void handleSpotifyCallback().then(() =>
       getSpotifyToken().then((t) => setSpotifyConnected(Boolean(t))),
     );
-  }, []);
-
-  const persistPlaylists = (next: JamPlaylist[]) => {
-    setPlaylists(next);
-    AsyncStorage.setItem(PLAYLISTS_KEY, JSON.stringify(next)).catch(() => {});
-  };
+  }, [setSpotifyConnected]);
 
   const pushHistory = (track: JamTrack) => {
     setHistory((prev) => {
@@ -384,77 +366,6 @@ export function JamPlayer() {
     };
   }, [jam?.id, jam?.artist, spotifyConnected, history.length]);
 
-  useEffect(() => {
-    if (!bunkerId || !userId) {
-      channelRef.current = null;
-      return;
-    }
-    const channel = supabase.channel(`bunker-jam:${bunkerId}`);
-    channel
-      .on("broadcast", { event: "jam_sync" }, (msg) => {
-        const p = typeof msg.payload === "object" && msg.payload !== null ? (msg.payload as Record<string, unknown>) : null;
-        if (!p || p.fromId === userId) return;
-        if (p.jam !== undefined) {
-          const incomingJam = p.jam as JamState | null;
-          if (incomingJam) stopPianoMusic();
-          setJam(incomingJam ? { ...incomingJam, byPartner: true } : null);
-        }
-        if (Array.isArray(p.queue)) setQueue(p.queue as JamTrack[]);
-        if (Array.isArray(p.playlists)) persistPlaylists(p.playlists as JamPlaylist[]);
-      })
-      .on("broadcast", { event: "session_state" }, (msg) => {
-        const p = typeof msg.payload === "object" && msg.payload !== null ? (msg.payload as Record<string, unknown>) : null;
-        if (!p || p.fromId === userId) return;
-        setPartnerInSession(Boolean(p.active));
-      })
-      .on("broadcast", { event: "jam_request" }, (msg) => {
-        const p = typeof msg.payload === "object" && msg.payload !== null ? (msg.payload as Record<string, unknown>) : null;
-        if (!p || p.fromId === userId) return;
-        const cur = stateRef.current;
-        if (!cur.jam && cur.queue.length === 0) return;
-        const syncedJam = cur.jam
-          ? {
-              ...cur.jam,
-              positionMs: Math.round(liveJamSeconds(cur.jam, Date.now() + offsetRef.current) * 1000),
-              updatedAtMs: Date.now() + offsetRef.current,
-            }
-          : null;
-        void channel.send({
-          type: "broadcast",
-          event: "jam_sync",
-          payload: { jam: syncedJam, queue: cur.queue, playlists: cur.playlists, fromId: userId },
-        });
-      })
-      .subscribe((status) => {
-        if (status === "SUBSCRIBED") {
-          void channel.send({ type: "broadcast", event: "jam_request", payload: { fromId: userId } });
-        }
-      });
-
-    channelRef.current = channel;
-    return () => {
-      channelRef.current = null;
-      supabase.removeChannel(channel);
-    };
-  }, [bunkerId, userId]);
-
-  const syncAll = (next: { jam?: JamState | null; queue?: JamTrack[]; playlists?: JamPlaylist[] }) => {
-    const nextJam = next.jam !== undefined ? next.jam : jam;
-    const nextQueue = next.queue !== undefined ? next.queue : queue;
-    const nextPlaylists = next.playlists !== undefined ? next.playlists : playlists;
-    if (next.jam !== undefined) setJam(nextJam);
-    if (next.queue !== undefined) setQueue(nextQueue);
-    if (next.playlists !== undefined) persistPlaylists(nextPlaylists);
-
-    if (channelRef.current && userId) {
-      void channelRef.current.send({
-        type: "broadcast",
-        event: "jam_sync",
-        payload: { jam: nextJam, queue: nextQueue, playlists: nextPlaylists, fromId: userId },
-      });
-    }
-  };
-
   const toTrack = (item: SearchSongResult): JamTrack =>
     item.provider === "spotify"
       ? {
@@ -484,6 +395,9 @@ export function JamPlayer() {
     setError(null);
     if (track.provider === "youtube") triedEmbedIdsRef.current.add(track.id);
     if (recordHistory) pushHistory(track);
+    if (!inSession) {
+      setError("Tap Join Music Session above to play music & room sounds in sync.");
+    }
 
     const nextJam: JamState =
       track.provider === "youtube"
@@ -493,7 +407,7 @@ export function JamPlayer() {
             title: track.title,
             artist: track.artist,
             thumbnail: track.thumbnail,
-            isPlaying: true,
+            isPlaying: inSession,
             positionMs: 0,
             updatedAtMs: Date.now() + offsetRef.current,
             byPartner: false,
@@ -506,7 +420,7 @@ export function JamPlayer() {
             title: track.title,
             artist: track.artist,
             thumbnail: track.thumbnail,
-            isPlaying: true,
+            isPlaying: inSession,
             positionMs: 0,
             updatedAtMs: Date.now() + offsetRef.current,
             byPartner: false,
@@ -638,117 +552,13 @@ export function JamPlayer() {
     syncAll({ queue: queue.filter((t) => t.uid !== uid) });
   };
 
-  const playNextInQueue = () => {
-    if (queue.length === 0) return;
-    const [first, ...rest] = queue;
-    if (first) playTrack(first, rest);
-  };
-
-  const playPrevOrRestart = () => {
-    if (!jam) return;
-    tick();
-    const posMs = liveJamSeconds(jam, Date.now() + offsetRef.current) * 1000;
-    if (posMs > 4000 || history.length < 2) {
-      syncAll({
-        jam: {
-          ...jam,
-          isPlaying: true,
-          positionMs: 0,
-          updatedAtMs: Date.now() + offsetRef.current,
-          byPartner: false,
-        },
-      });
-      return;
-    }
-    const prev = history[1];
-    if (prev) playTrack(prev, queue, false);
-  };
-
-  const seekBy = (deltaMs: number) => {
-    if (!jam) return;
-    if (jam.provider === "spotify" && !spotifyConnected) return;
-    tick();
-    const curMs = liveJamSeconds(jam, Date.now() + offsetRef.current) * 1000;
-    const nextMs = Math.max(0, Math.round(curMs + deltaMs));
-    syncAll({
-      jam: {
-        ...jam,
-        positionMs: nextMs,
-        updatedAtMs: Date.now() + offsetRef.current,
-        byPartner: false,
-      },
-    });
-  };
-
-  const toggleLoop = () => {
-    if (!jam) return;
-    tick();
-    const posMs = Math.round(liveJamSeconds(jam, Date.now() + offsetRef.current) * 1000);
-    syncAll({
-      jam: {
-        ...jam,
-        positionMs: posMs,
-        updatedAtMs: Date.now() + offsetRef.current,
-        loop: !jam.loop,
-        byPartner: false,
-      },
-    });
-  };
-
-  const handleTrackEnded = () => {
-    if (jam?.loop) {
-      syncAll({
-        jam: {
-          ...jam,
-          isPlaying: true,
-          positionMs: 0,
-          updatedAtMs: Date.now() + offsetRef.current,
-          byPartner: false,
-        },
-      });
-      return;
-    }
-    playNextInQueue();
-  };
-
-  const togglePlay = () => {
-    if (!jam) return;
-    if (jam.provider === "spotify" && !spotifyConnected) return;
-    tick();
-    const posMs = Math.round(liveJamSeconds(jam, Date.now() + offsetRef.current) * 1000);
-    syncAll({
-      jam: {
-        ...jam,
-        isPlaying: !jam.isPlaying,
-        positionMs: posMs,
-        updatedAtMs: Date.now() + offsetRef.current,
-        byPartner: false,
-      },
-    });
-  };
-
-  const handlePlaybackChange = (isPlaying: boolean, positionMs: number) => {
-    if (!jam) return;
-    syncAll({
-      jam: {
-        ...jam,
-        isPlaying,
-        positionMs,
-        updatedAtMs: Date.now() + offsetRef.current,
-        byPartner: false,
-      },
-    });
+  const handlePrevPress = () => {
+    playPrevOrRestart(history, (prevTrack) => playTrack(prevTrack, queue, false));
   };
 
   useEffect(() => {
-    registerHandlers({
-      onTogglePlay: togglePlay,
-      onEnded: handleTrackEnded,
-      onNext: playNextInQueue,
-      onPlaybackChange: handlePlaybackChange,
-      onEmbedError: () => {
-        void handleEmbedError();
-      },
+    registerEmbedError(() => {
+      void handleEmbedError();
     });
   });
 
@@ -1147,22 +957,11 @@ export function JamPlayer() {
         accessibilityRole="button"
         onPress={() => {
           tick();
-          const broadcastSession = (active: boolean) => {
-            if (channelRef.current && userId) {
-              if (active) {
-                void channelRef.current.send({ type: "broadcast", event: "jam_request", payload: { fromId: userId } });
-              }
-              void channelRef.current.send({
-                type: "broadcast",
-                event: "session_state",
-                payload: { fromId: userId, active },
-              });
-            }
-          };
+          setError(null);
           if (inSession) {
-            endSession(broadcastSession);
+            endSession();
           } else {
-            startSession(broadcastSession);
+            startSession();
           }
         }}
         className="mb-3 flex-row items-center justify-between gap-3 rounded-[18px] px-4 py-3.5 active:opacity-85"
@@ -1337,10 +1136,16 @@ export function JamPlayer() {
                 clockOffsetMs={clockOffsetMs}
                 spotifyConnected={spotifyConnected}
                 onPlaybackChange={handlePlaybackChange}
-                onTogglePlay={togglePlay}
+                onTogglePlay={() => {
+                  if (!inSession) {
+                    setError("Tap Join Music Session above to play music & room sounds in sync.");
+                    return;
+                  }
+                  togglePlay();
+                }}
                 onEnded={handleTrackEnded}
                 onEmbedError={() => void handleEmbedError()}
-                onPrev={playPrevOrRestart}
+                onPrev={handlePrevPress}
                 onNext={playNextInQueue}
                 onSeekBy={seekBy}
                 onToggleLoop={toggleLoop}
